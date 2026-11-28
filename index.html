@@ -1,1 +1,2389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勉強進捗状況記録システム（ntfy同期対応版）</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background-color: #0f172a;
+    color: #f8fafc;
+    line-height: 1.5;
+    padding: 12px;
+  }
+  .hidden {
+    display: none !important;
+  }
+
+  .btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    transition: opacity 0.15s;
+  }
+  .btn:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background-color: #0284c7;
+    color: #ffffff;
+  }
+  .btn-success {
+    background-color: #16a34a;
+    color: #ffffff;
+  }
+  .btn-warning {
+    background-color: #d97706;
+    color: #ffffff;
+  }
+  .btn-danger {
+    background-color: #dc2626;
+    color: #ffffff;
+  }
+  .btn-secondary {
+    background-color: #475569;
+    color: #ffffff;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  select {
+    background-color: #0f172a;
+    border: 1px solid #475569;
+    color: #ffffff;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    min-height: 38px;
+  }
+  input:disabled,
+  select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .gate-wrapper {
+    max-width: 540px;
+    margin: 24px auto;
+    background-color: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .gate-title {
+    font-size: 1.25rem;
+    color: #38bdf8;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .gate-sub {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 16px;
+  }
+  .my-device-box {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+    font-size: 0.85rem;
+  }
+  .my-device-id {
+    font-family: monospace;
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #fbbf24;
+  }
+  .gate-section {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .gate-section h2 {
+    font-size: 1rem;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+  }
+  .gate-section p {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    margin-bottom: 10px;
+  }
+  .gate-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .gate-field label {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    font-weight: bold;
+  }
+  .gate-status-msg {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    background-color: #1e293b;
+    color: #fbbf24;
+    border: 1px solid #f59e0b;
+  }
+
+  header {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 1.2rem;
+    color: #38bdf8;
+    font-weight: bold;
+  }
+  .session-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background-color: #0f172a;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    font-size: 0.82rem;
+  }
+  .sys-id-badge {
+    font-family: monospace;
+    font-weight: bold;
+    color: #38bdf8;
+    background-color: #1e293b;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .sync-status {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: #065f46;
+    color: #6ee7b7;
+  }
+  .sync-status.warn {
+    background-color: #78350f;
+    color: #fde68a;
+  }
+
+  .role-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .role-switch span {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    font-weight: bold;
+  }
+  .role-btn {
+    background-color: #334155;
+    color: #e2e8f0;
+    border: 2px solid transparent;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .role-btn.active {
+    background-color: #0284c7;
+    border-color: #7dd3fc;
+    color: #ffffff;
+  }
+  .role-note {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-left: 4px;
+  }
+
+  .admin-device-panel {
+    background-color: #1e293b;
+    border: 2px solid #0284c7;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  .admin-device-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .admin-device-header h2 {
+    font-size: 0.98rem;
+    color: #38bdf8;
+  }
+  .device-list-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .device-chip {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .device-chip.pending {
+    border-color: #f59e0b;
+    background-color: #271c0c;
+  }
+  .device-chip.approved {
+    border-color: #22c55e;
+  }
+
+  .clock-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 1320px) {
+    .clock-section {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 680px) {
+    .clock-section {
+      grid-template-columns: 1fr;
+    }
+  }
+  .clock-box {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .clock-box h2 {
+    font-size: 1rem;
+    color: #38bdf8;
+    margin-bottom: 8px;
+  }
+  .time-display {
+    font-family: monospace;
+    font-size: 1.85rem;
+    font-weight: bold;
+    color: #ffffff;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .hms-labels {
+    display: flex;
+    justify-content: space-around;
+    font-size: 0.74rem;
+    color: #94a3b8;
+    margin-top: -6px;
+    margin-bottom: 10px;
+  }
+  .phase-badge {
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    color: #fbbf24;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .auto-rec-note {
+    font-size: 0.74rem;
+    color: #6ee7b7;
+    margin-bottom: 6px;
+  }
+  .hms-block {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 7px 8px;
+    margin-bottom: 8px;
+  }
+  .hms-title {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+  .input-inline-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+  .input-inline-row input[type="number"] {
+    width: 54px;
+    min-height: 30px;
+    padding: 3px 5px;
+    font-size: 0.82rem;
+  }
+  .clock-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .record-clock-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    background-color: #0f172a;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+  }
+  .record-clock-row select {
+    flex: 1;
+    min-width: 120px;
+    font-size: 0.82rem;
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+  .lap-list {
+    max-height: 76px;
+    overflow-y: auto;
+    font-size: 0.76rem;
+    color: #cbd5e1;
+    margin-top: 8px;
+    background-color: #0f172a;
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .time-log-list {
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .time-log-item {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .time-log-main {
+    font-weight: bold;
+    color: #4ade80;
+  }
+  .time-log-sub {
+    font-size: 0.72rem;
+    color: #94a3b8;
+  }
+
+  .add-panel {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .add-panel h2 {
+    font-size: 1rem;
+    color: #e2e8f0;
+    margin-bottom: 10px;
+  }
+  .form-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .form-group label {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: bold;
+  }
+  .form-group input[type="number"] {
+    width: 95px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .board {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .board {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .column {
+    background-color: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 260px;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #334155;
+  }
+  .column-title {
+    font-size: 1rem;
+    font-weight: bold;
+  }
+  .badge-count {
+    background-color: #334155;
+    color: #f8fafc;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .col-progress { border-top: 5px solid #38bdf8; }
+  .col-progress .column-title { color: #38bdf8; }
+
+  .col-requested { border-top: 5px solid #f59e0b; }
+  .col-requested .column-title { color: #fbbf24; }
+
+  .col-checking { border-top: 5px solid #a855f7; }
+  .col-checking .column-title { color: #c084fc; }
+
+  .col-done { border-top: 5px solid #22c55e; }
+  .col-done .column-title { color: #4ade80; }
+
+  body.actor-recorder .col-progress { border-color: #38bdf8; }
+  body.actor-recorder .add-panel,
+  body.actor-recorder .col-progress,
+  body.actor-recorder .clock-section { opacity: 1; }
+  body.actor-recorder .col-requested,
+  body.actor-recorder .col-checking { opacity: 0.78; }
+
+  body.actor-checker .col-requested,
+  body.actor-checker .col-checking { border-color: #f59e0b; }
+  body.actor-checker .add-panel,
+  body.actor-checker .col-progress,
+  body.actor-checker .clock-section { opacity: 0.55; }
+
+  .card {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+  .tag-level {
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: #334155;
+    color: #e2e8f0;
+  }
+  .tag-level.hs {
+    background-color: #312e81;
+    color: #c7d2fe;
+  }
+  .tag-subject {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #f8fafc;
+  }
+  .tag-type {
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background-color: #0369a1;
+    color: #e0f2fe;
+  }
+  .btn-delete-mini {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .btn-delete-mini:hover:not(:disabled) {
+    color: #ef4444;
+  }
+  .btn-delete-mini:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  .progress-info {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+  }
+  .progress-numbers {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #ffffff;
+  }
+  .study-time-badge {
+    font-size: 0.8rem;
+    color: #38bdf8;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background-color: #1e293b;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background-color: #38bdf8;
+    transition: width 0.2s;
+  }
+  .progress-bar-fill.done-bar {
+    background-color: #22c55e;
+  }
+
+  .card-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .btn-step {
+    background-color: #1e293b;
+    border: 1px solid #475569;
+    color: #f8fafc;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-step:hover:not(:disabled) {
+    background-color: #334155;
+  }
+  .btn-step:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .btn-step.plus {
+    background-color: #0284c7;
+    border-color: #0284c7;
+  }
+
+  .check-action-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-top: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-action-box.disabled-box {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .check-action-box:hover:not(.disabled-box) {
+    border-color: #94a3b8;
+  }
+  .check-action-box input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: #22c55e;
+  }
+  .check-action-label {
+    font-size: 0.88rem;
+    font-weight: bold;
+    color: #f8fafc;
+  }
+  .locked-hint {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  .done-badge {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #4ade80;
+  }
+
+  .empty-msg {
+    font-size: 0.82rem;
+    color: #64748b;
+    text-align: center;
+    padding: 20px 0;
+  }
+  .datetime-meta {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #1e293b;
+  }
+</style>
+</head>
+<body class="actor-recorder">
+
+<div id="gateScreen" class="gate-wrapper">
+  <div class="gate-title">勉強進捗状況記録システム（デバイス認証）</div>
+  <p class="gate-sub">iPhone（管理者）で指定・許可されたデバイス以外は閲覧できません。</p>
+
+  <div class="my-device-box">
+    <div>この端末の固有デバイスID（自動識別）:</div>
+    <div class="my-device-id" id="displayMyDeviceId">DEV-LOADING</div>
+    <div style="font-size:0.75rem; color:#94a3b8; margin-top:2px;" id="displayMyDeviceLabel">端末情報取得中...</div>
+  </div>
+
+  <div class="gate-section">
+    <h2>A. 閲覧・チェックを行う端末（PS4・その他デバイス）</h2>
+    <p>管理者（iPhone）の「システムID」を入力してアクセス申請を行ってください。</p>
+    <div class="gate-field">
+      <label for="guestSystemIdInput">管理者（iPhone）のシステムID</label>
+      <input type="text" id="guestSystemIdInput" placeholder="例: SYS-2026-XXXX" />
+    </div>
+    <button type="button" class="btn btn-primary" id="requestAccessBtn" style="width:100%;">システムIDを照合してアクセス申請</button>
+    <div id="guestStatusMsg" class="gate-status-msg hidden"></div>
+  </div>
+
+  <div class="gate-section">
+    <h2>B. 指定する側（iPhone ホスト管理者）</h2>
+    <p>iPhoneから新しくシステムIDを発行するか、既存のシステムIDを管理者として開きます。</p>
+    <div class="gate-field">
+      <label for="hostSystemIdInput">システムID（空欄なら自動発行）</label>
+      <input type="text" id="hostSystemIdInput" placeholder="例: SYS-2026-XXXX（新規は空欄でOK）" />
+    </div>
+    <div class="gate-field">
+      <label for="hostPinInput">管理者PINコード（iPhone本人確認用・4桁以上推奨）</label>
+      <input type="password" id="hostPinInput" placeholder="例: 1234" />
+    </div>
+    <button type="button" class="btn btn-success" id="openHostBtn" style="width:100%;">iPhone（管理者）としてログイン / 新規発行</button>
+  </div>
+</div>
+
+<div id="mainAppScreen" class="hidden">
+  <header>
+    <div class="header-top">
+      <h1>勉強進捗状況記録システム</h1>
+      <div class="session-info">
+        <span>システムID: <span class="sys-id-badge" id="headerSystemId">-</span></span>
+        <span>端末: <strong id="headerRoleName" style="color:#fbbf24;">-</strong></span>
+        <span class="sync-status" id="syncStatus">同期中</span>
+        <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" id="manualPullBtn">最新取得</button>
+        <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:0.78rem;" id="logoutBtn">ロック</button>
+      </div>
+    </div>
+
+    <div class="role-switch">
+      <span>担当選択：</span>
+      <button type="button" class="role-btn active" data-actor="recorder">記録者</button>
+      <button type="button" class="role-btn" data-actor="checker">チェック係</button>
+      <span class="role-note" id="actorPermissionNote">現在「記録者」：進捗登録・ページ更新・時間記録が可能（チェック操作は不可）</span>
+    </div>
+  </header>
+
+  <section id="adminDevicePanel" class="admin-device-panel hidden">
+    <div class="admin-device-header">
+      <h2>🔐 デバイスアクセス管理（iPhone管理者専用）</h2>
+      <span style="font-size:0.8rem; color:#cbd5e1;">※ここで「許可」したデバイスだけがこのシステムを見られます</span>
+    </div>
+    <div id="deviceListContainer" class="device-list-grid"></div>
+  </section>
+
+  <section class="clock-section" id="clockSection">
+    <div class="clock-box">
+      <h2>⏳ タイマー</h2>
+      <div class="time-display" id="timerDisplay">00:10:00</div>
+      <div class="hms-labels">
+        <span>時間</span>
+        <span>分</span>
+        <span>秒</span>
+      </div>
+      <div class="hms-block">
+        <div class="hms-title">時間指定</div>
+        <div class="input-inline-row">
+          <label for="timerHourInput">時間</label>
+          <input type="number" id="timerHourInput" min="0" max="99" value="0" />
+          <label for="timerMinInput">分</label>
+          <input type="number" id="timerMinInput" min="0" max="59" value="10" />
+          <label for="timerSecInput">秒</label>
+          <input type="number" id="timerSecInput" min="0" max="59" value="0" />
+          <button type="button" class="btn btn-secondary recorder-only-btn" id="timerApplyInputBtn" style="padding:3px 7px; font-size:0.72rem;">反映</button>
+        </div>
+      </div>
+      <div class="clock-controls">
+        <button type="button" class="btn btn-success recorder-only-btn" id="timerStartBtn" style="padding:6px 10px; font-size:0.8rem;">開始</button>
+        <button type="button" class="btn btn-warning recorder-only-btn" id="timerPauseBtn" style="padding:6px 10px; font-size:0.8rem;">一時停止</button>
+        <button type="button" class="btn btn-secondary recorder-only-btn" id="timerResetBtn" style="padding:6px 10px; font-size:0.8rem;">リセット</button>
+      </div>
+      <div class="record-clock-row">
+        <select id="timerTaskSelect"></select>
+        <button type="button" class="btn btn-primary recorder-only-btn" id="recordTimerBtn" style="padding:5px 8px; font-size:0.76rem;">経過を記録</button>
+      </div>
+    </div>
+
+    <div class="clock-box">
+      <h2>🍅 ポモドーロ法</h2>
+      <div class="phase-badge" id="pomoPhaseBadge">待機中（1 / 2 回・勉強フェーズ）</div>
+      <div class="auto-rec-note">✓ 勉強フェーズ完了ごとに自動でログへ記録されます</div>
+      <div class="time-display" id="pomoDisplay">01:00:00</div>
+      <div class="hms-labels">
+        <span>時間</span>
+        <span>分</span>
+        <span>秒</span>
+      </div>
+
+      <div class="hms-block">
+        <div class="hms-title">勉強時間</div>
+        <div class="input-inline-row">
+          <label for="pomoStudyHourInput">時間</label>
+          <input type="number" id="pomoStudyHourInput" min="0" max="99" value="1" />
+          <label for="pomoStudyMinInput">分</label>
+          <input type="number" id="pomoStudyMinInput" min="0" max="59" value="0" />
+          <label for="pomoStudySecInput">秒</label>
+          <input type="number" id="pomoStudySecInput" min="0" max="59" value="0" />
+        </div>
+      </div>
+
+      <div class="hms-block">
+        <div class="hms-title">休憩時間・回数</div>
+        <div class="input-inline-row">
+          <label for="pomoBreakHourInput">時間</label>
+          <input type="number" id="pomoBreakHourInput" min="0" max="99" value="0" />
+          <label for="pomoBreakMinInput">分</label>
+          <input type="number" id="pomoBreakMinInput" min="0" max="59" value="15" />
+          <label for="pomoBreakSecInput">秒</label>
+          <input type="number" id="pomoBreakSecInput" min="0" max="59" value="0" />
+          <label for="pomoCyclesInput">回数</label>
+          <input type="number" id="pomoCyclesInput" min="1" max="20" value="2" />
+        </div>
+      </div>
+
+      <div class="clock-controls">
+        <button type="button" class="btn btn-success recorder-only-btn" id="pomoStartBtn" style="padding:6px 10px; font-size:0.8rem;">開始</button>
+        <button type="button" class="btn btn-warning recorder-only-btn" id="pomoPauseBtn" style="padding:6px 10px; font-size:0.8rem;">一時停止</button>
+        <button type="button" class="btn btn-secondary recorder-only-btn" id="pomoResetBtn" style="padding:6px 10px; font-size:0.8rem;">リセット</button>
+      </div>
+      <div class="record-clock-row">
+        <select id="pomoTaskSelect"></select>
+        <button type="button" class="btn btn-primary recorder-only-btn" id="recordPomoBtn" style="padding:5px 8px; font-size:0.76rem;">途中経過を記録</button>
+      </div>
+    </div>
+
+    <div class="clock-box">
+      <h2>⏱ ストップウォッチ</h2>
+      <div class="time-display" id="swDisplay">00:00:00</div>
+      <div class="hms-labels">
+        <span>時間</span>
+        <span>分</span>
+        <span>秒</span>
+      </div>
+      <div class="clock-controls">
+        <button type="button" class="btn btn-success recorder-only-btn" id="swStartBtn" style="padding:6px 10px; font-size:0.8rem;">スタート</button>
+        <button type="button" class="btn btn-warning recorder-only-btn" id="swStopBtn" style="padding:6px 10px; font-size:0.8rem;">ストップ</button>
+        <button type="button" class="btn btn-secondary recorder-only-btn" id="swLapBtn" style="padding:6px 10px; font-size:0.8rem;">ラップ</button>
+        <button type="button" class="btn btn-secondary recorder-only-btn" id="swResetBtn" style="padding:6px 10px; font-size:0.8rem;">リセット</button>
+      </div>
+      <div class="record-clock-row">
+        <select id="swTaskSelect"></select>
+        <button type="button" class="btn btn-primary recorder-only-btn" id="recordSwBtn" style="padding:5px 8px; font-size:0.76rem;">計測を記録</button>
+      </div>
+      <div class="lap-list" id="swLapList">ラップ履歴: なし</div>
+    </div>
+
+    <div class="clock-box">
+      <h2>📝 学習時間記録ログ</h2>
+      <div class="time-log-list" id="timeLogList">
+        <div class="empty-msg">時間記録はまだありません</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="add-panel">
+    <h2>＋ 新しい勉強進捗を登録（記録者専用）</h2>
+    <form id="addForm" class="form-grid">
+      <div class="form-group">
+        <label for="levelSelect">学年区分</label>
+        <select id="levelSelect">
+          <option value="小・中">小・中（5教科＋自学・自習）</option>
+          <option value="高校">高校（分野別・体育除く＋自学・自習）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="subjectSelect">教科・科目</label>
+        <select id="subjectSelect"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="typeSelect">内容</label>
+        <select id="typeSelect">
+          <option value="ワーク">ワーク</option>
+          <option value="プリント">プリント</option>
+          <option value="教科書">教科書</option>
+          <option value="ノート">ノート</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="currentPageInput">現在ページ</label>
+        <input type="number" id="currentPageInput" min="0" value="0" required />
+      </div>
+
+      <div class="form-group">
+        <label for="targetPageInput">確認ページ数（目標）</label>
+        <input type="number" id="targetPageInput" min="1" value="10" required />
+      </div>
+
+      <div class="form-group">
+        <button type="submit" class="btn btn-success recorder-only-btn" id="addSubmitBtn" style="height: 38px; padding: 0 18px;">リストに追加</button>
+      </div>
+    </form>
+  </section>
+
+  <main class="board">
+    <section class="column col-progress">
+      <div class="column-header">
+        <span class="column-title">1. 進行中リスト</span>
+        <span class="badge-count" id="count-progress">0</span>
+      </div>
+      <div id="list-progress"></div>
+    </section>
+
+    <section class="column col-requested">
+      <div class="column-header">
+        <span class="column-title">2. チェック申請中</span>
+        <span class="badge-count" id="count-requested">0</span>
+      </div>
+      <div id="list-requested"></div>
+    </section>
+
+    <section class="column col-checking">
+      <div class="column-header">
+        <span class="column-title">3. チェック中リスト</span>
+        <span class="badge-count" id="count-checking">0</span>
+      </div>
+      <div id="list-checking"></div>
+    </section>
+
+    <section class="column col-done">
+      <div class="column-header">
+        <span class="column-title">4. チェック済み</span>
+        <span class="badge-count" id="count-done">0</span>
+      </div>
+      <div id="list-done"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function() {
+  var SUBJECTS_ES_JHS = [
+    "国語",
+    "数学（算数）",
+    "英語",
+    "理科",
+    "社会",
+    "自学・自習"
+  ];
+
+  var SUBJECTS_HS = [
+    { group: "国語", items: ["現代の国語", "言語文化", "論理国語", "文学国語", "国語表現", "古典探究"] },
+    { group: "地理歴史", items: ["地理総合", "地理探究", "歴史総合", "日本史探究", "世界史探究"] },
+    { group: "公民", items: ["公共", "倫理", "政治・経済"] },
+    { group: "数学", items: ["数学Ⅰ", "数学Ⅱ", "数学Ⅲ", "数学A", "数学B", "数学C"] },
+    { group: "理科", items: ["科学と人間生活", "物理基礎", "物理", "化学基礎", "化学", "生物基礎", "生物", "地学基礎", "地学"] },
+    { group: "外国語（英語）", items: ["英語コミュニケーションⅠ", "英語コミュニケーションⅡ", "英語コミュニケーションⅢ", "論理・表現Ⅰ", "論理・表現Ⅱ", "論理・表現Ⅲ"] },
+    { group: "情報", items: ["情報Ⅰ", "情報Ⅱ"] },
+    { group: "芸術", items: ["音楽Ⅰ", "音楽Ⅱ", "音楽Ⅲ", "美術Ⅰ", "美術Ⅱ", "美術Ⅲ", "工芸Ⅰ", "工芸Ⅱ", "工芸Ⅲ", "書道Ⅰ", "書道Ⅱ", "書道Ⅲ"] },
+    { group: "家庭", items: ["家庭基礎", "家庭総合"] },
+    { group: "その他", items: ["自学・自習"] }
+  ];
+
+  var DEVICE_ID_KEY = "study_sys_my_device_id_v1";
+  var SESSION_KEY = "study_sys_session_v1";
+  var ACTOR_ROLE_KEY = "study_sys_actor_role_v1";
+  var LOCAL_ROOM_PREFIX = "study_sys_local_room_v10_";
+
+  var NTFY_BASE = "https://ntfy.sh/";
+
+  var myDeviceId = "";
+  var myDeviceLabel = "";
+  var currentActor = "recorder";
+
+  function detectDeviceLabel() {
+    var ua = navigator.userAgent || "";
+    if (/PlayStation 4/i.test(ua)) return "PS4";
+    if (/PlayStation 5/i.test(ua)) return "PS5";
+    if (/iPhone/i.test(ua)) return "iPhone";
+    if (/iPad/i.test(ua)) return "iPad";
+    if (/Android/i.test(ua)) return "Android";
+    if (/Windows/i.test(ua)) return "Windows PC";
+    if (/Mac/i.test(ua)) return "Mac";
+    return "Webブラウザ端末";
+  }
+
+  function initDeviceIdentity() {
+    myDeviceLabel = detectDeviceLabel();
+    try {
+      var saved = localStorage.getItem(DEVICE_ID_KEY);
+      if (saved) {
+        myDeviceId = saved;
+      } else {
+        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var part1 = "";
+        var part2 = "";
+        for (var i = 0; i < 4; i++) {
+          part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+          part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        myDeviceId = "DEV-" + part1 + "-" + part2;
+        localStorage.setItem(DEVICE_ID_KEY, myDeviceId);
+      }
+      var savedActor = localStorage.getItem(ACTOR_ROLE_KEY);
+      if (savedActor === "recorder" || savedActor === "checker") {
+        currentActor = savedActor;
+      }
+    } catch (e) {
+      myDeviceId = "DEV-" + Math.floor(100000 + Math.random() * 900000);
+    }
+    document.getElementById("displayMyDeviceId").textContent = myDeviceId;
+    document.getElementById("displayMyDeviceLabel").textContent = "検出された機種種別: " + myDeviceLabel;
+  }
+
+  var currentSystemId = "";
+  var isHostAdmin = false;
+  var syncTimer = null;
+  var waitApprovalTimer = null;
+
+  var roomData = {
+    systemId: "",
+    hostDeviceId: "",
+    pin: "",
+    approvedDevices: [],
+    pendingDevices: [],
+    tasks: [],
+    timeLogs: [],
+    lastModifiedTs: 0
+  };
+
+  var gateScreen = document.getElementById("gateScreen");
+  var mainAppScreen = document.getElementById("mainAppScreen");
+  var guestSystemIdInput = document.getElementById("guestSystemIdInput");
+  var requestAccessBtn = document.getElementById("requestAccessBtn");
+  var guestStatusMsg = document.getElementById("guestStatusMsg");
+
+  var hostSystemIdInput = document.getElementById("hostSystemIdInput");
+  var hostPinInput = document.getElementById("hostPinInput");
+  var openHostBtn = document.getElementById("openHostBtn");
+
+  var headerSystemId = document.getElementById("headerSystemId");
+  var headerRoleName = document.getElementById("headerRoleName");
+  var syncStatus = document.getElementById("syncStatus");
+  var adminDevicePanel = document.getElementById("adminDevicePanel");
+  var deviceListContainer = document.getElementById("deviceListContainer");
+
+  var levelSelect = document.getElementById("levelSelect");
+  var subjectSelect = document.getElementById("subjectSelect");
+  var typeSelect = document.getElementById("typeSelect");
+  var currentPageInput = document.getElementById("currentPageInput");
+  var targetPageInput = document.getElementById("targetPageInput");
+  var addForm = document.getElementById("addForm");
+
+  var timerHourInput = document.getElementById("timerHourInput");
+  var timerMinInput = document.getElementById("timerMinInput");
+  var timerSecInput = document.getElementById("timerSecInput");
+  var timerDisplay = document.getElementById("timerDisplay");
+  var timerInitialSec = 10 * 60;
+  var timerRemainingSec = 10 * 60;
+  var timerRunning = false;
+  var timerInterval = null;
+
+  var pomoStudyHourInput = document.getElementById("pomoStudyHourInput");
+  var pomoStudyMinInput = document.getElementById("pomoStudyMinInput");
+  var pomoStudySecInput = document.getElementById("pomoStudySecInput");
+  var pomoBreakHourInput = document.getElementById("pomoBreakHourInput");
+  var pomoBreakMinInput = document.getElementById("pomoBreakMinInput");
+  var pomoBreakSecInput = document.getElementById("pomoBreakSecInput");
+  var pomoCyclesInput = document.getElementById("pomoCyclesInput");
+  var pomoDisplay = document.getElementById("pomoDisplay");
+  var pomoPhaseBadge = document.getElementById("pomoPhaseBadge");
+  var pomoRunning = false;
+  var pomoInterval = null;
+  var pomoCurrentCycle = 1;
+  var pomoTotalCycles = 2;
+  var pomoPhase = "study";
+  var pomoRemainingSec = 60 * 60;
+  var pomoUnrecordedStudySec = 0;
+
+  var swDisplay = document.getElementById("swDisplay");
+  var swLapList = document.getElementById("swLapList");
+  var swElapsedSec = 0;
+  var swRunning = false;
+  var swInterval = null;
+  var swLaps = [];
+
+  var timerTaskSelect = document.getElementById("timerTaskSelect");
+  var pomoTaskSelect = document.getElementById("pomoTaskSelect");
+  var swTaskSelect = document.getElementById("swTaskSelect");
+  var timeLogList = document.getElementById("timeLogList");
+
+  function formatDateTime(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    var y = d.getFullYear();
+    var m = ("0" + (d.getMonth() + 1)).slice(-2);
+    var day = ("0" + d.getDate()).slice(-2);
+    var h = ("0" + d.getHours()).slice(-2);
+    var min = ("0" + d.getMinutes()).slice(-2);
+    return y + "/" + m + "/" + day + " " + h + ":" + min;
+  }
+
+  function formatHHMMSS(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var r = s % 60;
+    return ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2) + ":" + ("0" + r).slice(-2);
+  }
+
+  function formatDurationText(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var r = s % 60;
+    if (h > 0) return h + "時間" + m + "分" + r + "秒";
+    if (m > 0) return m + "分" + r + "秒";
+    return r + "秒";
+  }
+
+  function normalizeHMSInputs(hInput, mInput, sInput) {
+    var h = parseInt(hInput.value, 10);
+    var m = parseInt(mInput.value, 10);
+    var s = parseInt(sInput.value, 10);
+    if (isNaN(h) || h < 0) h = 0;
+    if (isNaN(m) || m < 0) m = 0;
+    if (isNaN(s) || s < 0) s = 0;
+
+    if (s > 59) {
+      m += Math.floor(s / 60);
+      s = s % 60;
+    }
+    if (m > 59) {
+      h += Math.floor(m / 60);
+      m = m % 60;
+    }
+    if (h > 99) h = 99;
+
+    hInput.value = h;
+    mInput.value = m;
+    sInput.value = s;
+    return h * 3600 + m * 60 + s;
+  }
+
+  function generateSystemId() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var suffix = "";
+    for (var i = 0; i < 6; i++) {
+      suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return "SYS-2026-" + suffix;
+  }
+
+  function getTopicName(sysId) {
+    return "STUDY_SYNC_" + String(sysId || "").replace(/[^A-Z0-9_-]/gi, "_");
+  }
+
+  function loadLocalRoomCache(sysId) {
+    try {
+      var raw = localStorage.getItem(LOCAL_ROOM_PREFIX + sysId);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function saveLocalRoomCache(sysId, dataObj) {
+    try {
+      localStorage.setItem(LOCAL_ROOM_PREFIX + sysId, JSON.stringify(dataObj));
+    } catch (e) {}
+  }
+
+  function fetchRoomData(sysId, callback) {
+    var topic = getTopicName(sysId);
+    var url = NTFY_BASE + encodeURIComponent(topic) + "/json?poll=1&since=all&_t=" + new Date().getTime();
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.timeout = 6000;
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200 && xhr.responseText) {
+          try {
+            var lines = xhr.responseText.split("\n");
+            var latestRoom = null;
+            for (var i = 0; i < lines.length; i++) {
+              var line = lines[i].trim();
+              if (!line) continue;
+              var ev = JSON.parse(line);
+              if (ev && ev.event === "message" && ev.message) {
+                var parsed = JSON.parse(ev.message);
+                if (parsed && parsed.systemId === sysId) {
+                  if (!latestRoom || (parsed.lastModifiedTs || 0) >= (latestRoom.lastModifiedTs || 0)) {
+                    latestRoom = parsed;
+                  }
+                }
+              }
+            }
+            if (latestRoom) {
+              if (!latestRoom.tasks) latestRoom.tasks = [];
+              if (!latestRoom.timeLogs) latestRoom.timeLogs = [];
+              if (!latestRoom.approvedDevices) latestRoom.approvedDevices = [];
+              if (!latestRoom.pendingDevices) latestRoom.pendingDevices = [];
+              saveLocalRoomCache(sysId, latestRoom);
+              callback(null, latestRoom);
+              return;
+            }
+          } catch (e) {}
+        }
+
+        var cached = loadLocalRoomCache(sysId);
+        if (cached) {
+          callback("OFFLINE_CACHE", cached);
+        } else {
+          callback("NETWORK_ERROR", null);
+        }
+      }
+    };
+    xhr.ontimeout = function() {
+      var cached = loadLocalRoomCache(sysId);
+      if (cached) {
+        callback("OFFLINE_CACHE", cached);
+      } else {
+        callback("NETWORK_ERROR", null);
+      }
+    };
+    xhr.send();
+  }
+
+  function saveRoomData(sysId, dataObj, callback) {
+    dataObj.lastModifiedTs = new Date().getTime();
+    saveLocalRoomCache(sysId, dataObj);
+
+    var topic = getTopicName(sysId);
+    var url = NTFY_BASE + encodeURIComponent(topic);
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", url, true);
+    xhr.timeout = 6000;
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          if (callback) callback(null);
+        } else {
+          if (callback) callback("NETWORK_ERROR");
+        }
+      }
+    };
+    xhr.ontimeout = function() {
+      if (callback) callback("NETWORK_ERROR");
+    };
+    xhr.send(JSON.stringify(dataObj));
+  }
+
+  function isDeviceApproved(data, devId) {
+    if (!data) return false;
+    if (data.hostDeviceId === devId) return true;
+    var list = data.approvedDevices || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === devId) return true;
+    }
+    return false;
+  }
+
+  function showGuestMsg(text, isError) {
+    guestStatusMsg.textContent = text;
+    guestStatusMsg.className = "gate-status-msg";
+    if (isError) {
+      guestStatusMsg.style.borderColor = "#ef4444";
+      guestStatusMsg.style.color = "#fca5a5";
+    } else {
+      guestStatusMsg.style.borderColor = "#f59e0b";
+      guestStatusMsg.style.color = "#fbbf24";
+    }
+  }
+
+  requestAccessBtn.addEventListener("click", function() {
+    var sysId = guestSystemIdInput.value.trim().toUpperCase();
+    if (!sysId) {
+      showGuestMsg("管理者（iPhone）のシステムIDを入力してください。", true);
+      return;
+    }
+
+    showGuestMsg("システムIDを照合しています...", false);
+
+    fetchRoomData(sysId, function(err, data) {
+      if (!data || err === "NETWORK_ERROR") {
+        showGuestMsg("通信状況を確認してください。iPhone側でシステムIDが発行済みか、ネット接続をご確認ください。", true);
+        return;
+      }
+
+      if (isDeviceApproved(data, myDeviceId)) {
+        enterAuthorizedApp(sysId, false, data);
+        return;
+      }
+
+      var pending = data.pendingDevices || [];
+      var alreadyPending = false;
+      for (var i = 0; i < pending.length; i++) {
+        if (pending[i].id === myDeviceId) {
+          alreadyPending = true;
+          break;
+        }
+      }
+      if (!alreadyPending) {
+        pending.push({
+          id: myDeviceId,
+          label: myDeviceLabel,
+          requestedAt: formatDateTime()
+        });
+        data.pendingDevices = pending;
+        saveRoomData(sysId, data, function() {
+          startWaitingForApproval(sysId);
+        });
+      } else {
+        startWaitingForApproval(sysId);
+      }
+    });
+  });
+
+  function startWaitingForApproval(sysId) {
+    showGuestMsg(
+      "【承認待ち】iPhone（管理者）へアクセス申請を送信しました。iPhone画面でデバイスID「" + myDeviceId + "」が許可されるまでお待ちください。",
+      false
+    );
+    if (waitApprovalTimer) clearInterval(waitApprovalTimer);
+    waitApprovalTimer = setInterval(function() {
+      fetchRoomData(sysId, function(err, data) {
+        if (data && isDeviceApproved(data, myDeviceId)) {
+          clearInterval(waitApprovalTimer);
+          enterAuthorizedApp(sysId, false, data);
+        }
+      });
+    }, 3500);
+  }
+
+  openHostBtn.addEventListener("click", function() {
+    var inputSysId = hostSystemIdInput.value.trim().toUpperCase();
+    var pin = hostPinInput.value.trim();
+
+    if (!pin || pin.length < 4) {
+      alert("管理者PINコードを4文字以上で入力してください。");
+      return;
+    }
+
+    if (!inputSysId) {
+      var newSysId = generateSystemId();
+      var initialData = {
+        systemId: newSysId,
+        hostDeviceId: myDeviceId,
+        pin: pin,
+        approvedDevices: [
+          { id: myDeviceId, label: myDeviceLabel + "（管理者本体）", approvedAt: formatDateTime() }
+        ],
+        pendingDevices: [],
+        tasks: [],
+        timeLogs: [],
+        lastModifiedTs: new Date().getTime()
+      };
+      enterAuthorizedApp(newSysId, true, initialData);
+      saveRoomData(newSysId, initialData, function(err) {
+        if (!err) {
+          setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
+        } else {
+          setSyncWarning("通信状況を確認してください（ローカル保存中）");
+        }
+      });
+      return;
+    }
+
+    fetchRoomData(inputSysId, function(err, data) {
+      if (!data) {
+        alert("通信状況を確認してください。システムIDを読み込めませんでした。");
+        return;
+      }
+      if (data.pin !== pin) {
+        alert("管理者PINコードが一致しません。");
+        return;
+      }
+
+      data.hostDeviceId = myDeviceId;
+      if (!isDeviceApproved(data, myDeviceId)) {
+        data.approvedDevices = data.approvedDevices || [];
+        data.approvedDevices.unshift({
+          id: myDeviceId,
+          label: myDeviceLabel + "（管理者）",
+          approvedAt: formatDateTime()
+        });
+      }
+      enterAuthorizedApp(inputSysId, true, data);
+      saveRoomData(inputSysId, data, function(saveErr) {
+        if (!saveErr) {
+          setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
+        } else {
+          setSyncWarning("通信状況を確認してください（ローカル保存中）");
+        }
+      });
+    });
+  });
+
+  function setSyncOk(msg) {
+    syncStatus.textContent = msg;
+    syncStatus.className = "sync-status";
+  }
+
+  function setSyncWarning(msg) {
+    syncStatus.textContent = msg;
+    syncStatus.className = "sync-status warn";
+  }
+
+  function enterAuthorizedApp(sysId, asHost, initialData) {
+    if (waitApprovalTimer) clearInterval(waitApprovalTimer);
+
+    currentSystemId = sysId;
+    isHostAdmin = asHost;
+    roomData = initialData;
+    if (!roomData.tasks) roomData.tasks = [];
+    if (!roomData.timeLogs) roomData.timeLogs = [];
+
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        systemId: sysId,
+        isHost: asHost
+      }));
+    } catch (e) {}
+
+    gateScreen.className = "gate-wrapper hidden";
+    mainAppScreen.className = "";
+
+    headerSystemId.textContent = sysId;
+    headerRoleName.textContent = asHost ? "iPhone管理者" : myDeviceLabel;
+
+    if (asHost) {
+      adminDevicePanel.className = "admin-device-panel";
+    } else {
+      adminDevicePanel.className = "admin-device-panel hidden";
+    }
+
+    applyActorSelection(currentActor);
+    setSyncOk("同期中...");
+    renderAll();
+    startRealtimeSync();
+  }
+
+  function applyActorSelection(actor) {
+    currentActor = (actor === "checker") ? "checker" : "recorder";
+    try {
+      localStorage.setItem(ACTOR_ROLE_KEY, currentActor);
+    } catch (e) {}
+
+    document.body.className = "actor-" + currentActor;
+
+    var roleBtns = document.querySelectorAll(".role-btn");
+    for (var i = 0; i < roleBtns.length; i++) {
+      var val = roleBtns[i].getAttribute("data-actor");
+      roleBtns[i].className = (val === currentActor) ? "role-btn active" : "role-btn";
+    }
+
+    var isRec = (currentActor === "recorder");
+    var noteEl = document.getElementById("actorPermissionNote");
+    if (isRec) {
+      noteEl.textContent = "現在「記録者」：進捗登録・ページ更新・タイマー/ポモドーロ/ストップウォッチ記録が可能（チェック操作は不可）";
+    } else {
+      noteEl.textContent = "現在「チェック係」：チェック申請中・チェック中のチェック操作が可能（進捗登録・ページ更新・時間記録は不可）";
+    }
+
+    levelSelect.disabled = !isRec;
+    subjectSelect.disabled = !isRec;
+    typeSelect.disabled = !isRec;
+    currentPageInput.disabled = !isRec;
+    targetPageInput.disabled = !isRec;
+
+    timerHourInput.disabled = !isRec;
+    timerMinInput.disabled = !isRec;
+    timerSecInput.disabled = !isRec;
+
+    pomoStudyHourInput.disabled = !isRec;
+    pomoStudyMinInput.disabled = !isRec;
+    pomoStudySecInput.disabled = !isRec;
+    pomoBreakHourInput.disabled = !isRec;
+    pomoBreakMinInput.disabled = !isRec;
+    pomoBreakSecInput.disabled = !isRec;
+    pomoCyclesInput.disabled = !isRec;
+
+    timerTaskSelect.disabled = !isRec;
+    pomoTaskSelect.disabled = !isRec;
+    swTaskSelect.disabled = !isRec;
+
+    var recBtns = document.querySelectorAll(".recorder-only-btn");
+    for (var b = 0; b < recBtns.length; b++) {
+      recBtns[b].disabled = !isRec;
+    }
+
+    renderAll();
+  }
+
+  var roleSwitchBtns = document.querySelectorAll(".role-btn");
+  for (var r = 0; r < roleSwitchBtns.length; r++) {
+    roleSwitchBtns[r].addEventListener("click", function() {
+      var nextActor = this.getAttribute("data-actor");
+      applyActorSelection(nextActor);
+    });
+  }
+
+  function startRealtimeSync() {
+    if (syncTimer) clearInterval(syncTimer);
+    syncTimer = setInterval(function() {
+      pullLatestAndVerify(false);
+    }, 4000);
+  }
+
+  function pullLatestAndVerify(isManual) {
+    if (!currentSystemId) return;
+    fetchRoomData(currentSystemId, function(err, latest) {
+      if (!latest) {
+        if (isManual) {
+          setSyncWarning("通信状況を確認してください");
+        }
+        return;
+      }
+
+      if (!isHostAdmin && !isDeviceApproved(latest, myDeviceId)) {
+        clearInterval(syncTimer);
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        alert("管理者（iPhone）によってこのデバイスの閲覧許可が解除されました。");
+        location.reload();
+        return;
+      }
+
+      if ((latest.lastModifiedTs || 0) >= (roomData.lastModifiedTs || 0)) {
+        roomData = latest;
+      }
+      if (err) {
+        setSyncWarning("通信状況を確認してください（キャッシュ表示）");
+      } else {
+        setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
+      }
+      renderAll();
+    });
+  }
+
+  function pushRoomUpdate() {
+    if (!currentSystemId) return;
+    renderAll();
+    saveRoomData(currentSystemId, roomData, function(err) {
+      if (!err) {
+        setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
+      } else {
+        setSyncWarning("通信状況を確認してください（ローカル保存済）");
+      }
+    });
+  }
+
+  function requireRecorder() {
+    if (currentActor !== "recorder") {
+      alert("この操作は「記録者」選択時のみ実行できます。");
+      return false;
+    }
+    return true;
+  }
+
+  function requireChecker() {
+    if (currentActor !== "checker") {
+      alert("チェック操作は「チェック係」選択時のみ実行できます。");
+      return false;
+    }
+    return true;
+  }
+
+  function applyTimerInput() {
+    if (timerRunning) return;
+    var totalSec = normalizeHMSInputs(timerHourInput, timerMinInput, timerSecInput);
+    if (totalSec <= 0) {
+      totalSec = 60;
+      timerMinInput.value = 1;
+    }
+    timerInitialSec = totalSec;
+    timerRemainingSec = totalSec;
+    timerDisplay.textContent = formatHHMMSS(timerRemainingSec);
+  }
+
+  document.getElementById("timerApplyInputBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    applyTimerInput();
+  });
+  timerHourInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    applyTimerInput();
+  });
+  timerMinInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    applyTimerInput();
+  });
+  timerSecInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    applyTimerInput();
+  });
+
+  document.getElementById("timerStartBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (timerRunning) return;
+    if (timerRemainingSec <= 0) {
+      applyTimerInput();
+    }
+    timerRunning = true;
+    timerInterval = setInterval(function() {
+      timerRemainingSec -= 1;
+      timerDisplay.textContent = formatHHMMSS(timerRemainingSec);
+      if (timerRemainingSec <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerRemainingSec = 0;
+        timerDisplay.textContent = formatHHMMSS(0);
+        alert("タイマー時間が終了しました！「経過を記録」から学習時間を記録できます。");
+      }
+    }, 1000);
+  });
+
+  document.getElementById("timerPauseBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (timerInterval) clearInterval(timerInterval);
+    timerRunning = false;
+  });
+
+  document.getElementById("timerResetBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (timerInterval) clearInterval(timerInterval);
+    timerRunning = false;
+    applyTimerInput();
+  });
+
+  function getPomoStudySeconds() {
+    var sec = normalizeHMSInputs(pomoStudyHourInput, pomoStudyMinInput, pomoStudySecInput);
+    if (sec <= 0) {
+      sec = 60;
+      pomoStudyMinInput.value = 1;
+    }
+    return sec;
+  }
+
+  function getPomoBreakSeconds() {
+    var sec = normalizeHMSInputs(pomoBreakHourInput, pomoBreakMinInput, pomoBreakSecInput);
+    if (sec <= 0) {
+      sec = 60;
+      pomoBreakMinInput.value = 1;
+    }
+    return sec;
+  }
+
+  function updatePomoUI() {
+    pomoDisplay.textContent = formatHHMMSS(pomoRemainingSec);
+    var phaseText = (pomoPhase === "study") ? "勉強フェーズ" : "休憩フェーズ";
+    var statusText = pomoRunning ? "実行中" : "待機中";
+    pomoPhaseBadge.textContent = statusText + "（" + pomoCurrentCycle + " / " + pomoTotalCycles + " 回・" + phaseText + "）";
+  }
+
+  function resetPomoFromInputs() {
+    if (pomoInterval) clearInterval(pomoInterval);
+    pomoRunning = false;
+    var studySec = getPomoStudySeconds();
+    getPomoBreakSeconds();
+    var cycles = parseInt(pomoCyclesInput.value, 10);
+    if (isNaN(cycles) || cycles < 1) cycles = 1;
+    pomoCyclesInput.value = cycles;
+
+    pomoCurrentCycle = 1;
+    pomoTotalCycles = cycles;
+    pomoPhase = "study";
+    pomoRemainingSec = studySec;
+    pomoUnrecordedStudySec = 0;
+    updatePomoUI();
+  }
+
+  pomoStudyHourInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    if (!pomoRunning) resetPomoFromInputs();
+  });
+  pomoStudyMinInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    if (!pomoRunning) resetPomoFromInputs();
+  });
+  pomoStudySecInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    if (!pomoRunning) resetPomoFromInputs();
+  });
+  pomoBreakHourInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    getPomoBreakSeconds();
+  });
+  pomoBreakMinInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    getPomoBreakSeconds();
+  });
+  pomoBreakSecInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    getPomoBreakSeconds();
+  });
+  pomoCyclesInput.addEventListener("change", function() {
+    if (!requireRecorder()) return;
+    if (!pomoRunning) resetPomoFromInputs();
+  });
+
+  function autoCommitPomoStudy(cycleNumber, totalCycles) {
+    if (pomoUnrecordedStudySec <= 0) return;
+    var secToSave = pomoUnrecordedStudySec;
+    pomoUnrecordedStudySec = 0;
+    var note = "自動記録 " + cycleNumber + "/" + totalCycles + "回目";
+    recordStudyDuration("ポモドーロ", secToSave, pomoTaskSelect.value, note);
+  }
+
+  document.getElementById("pomoStartBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (pomoRunning) return;
+
+    var studySec = getPomoStudySeconds();
+    var breakSec = getPomoBreakSeconds();
+    pomoTotalCycles = parseInt(pomoCyclesInput.value, 10) || 1;
+    if (pomoRemainingSec <= 0) {
+      pomoCurrentCycle = 1;
+      pomoPhase = "study";
+      pomoRemainingSec = studySec;
+      pomoUnrecordedStudySec = 0;
+    }
+
+    pomoRunning = true;
+    updatePomoUI();
+
+    pomoInterval = setInterval(function() {
+      pomoRemainingSec -= 1;
+      if (pomoPhase === "study") {
+        pomoUnrecordedStudySec += 1;
+      }
+
+      if (pomoRemainingSec <= 0) {
+        if (pomoPhase === "study") {
+          autoCommitPomoStudy(pomoCurrentCycle, pomoTotalCycles);
+          pomoPhase = "break";
+          pomoRemainingSec = breakSec;
+          updatePomoUI();
+          alert("【" + pomoCurrentCycle + "回目】勉強時間が終了し、学習記録へ自動保存しました。休憩（" + formatDurationText(breakSec) + "）に入ります。");
+          return;
+        } else {
+          if (pomoCurrentCycle < pomoTotalCycles) {
+            pomoCurrentCycle += 1;
+            pomoPhase = "study";
+            pomoRemainingSec = studySec;
+            updatePomoUI();
+            alert("休憩が終了しました。【" + pomoCurrentCycle + " / " + pomoTotalCycles + "回目】の勉強を開始します。");
+            return;
+          } else {
+            clearInterval(pomoInterval);
+            pomoRunning = false;
+            pomoRemainingSec = 0;
+            updatePomoUI();
+            alert("ポモドーロ全サイクル（" + pomoTotalCycles + "回）が完了しました！");
+            return;
+          }
+        }
+      }
+      updatePomoUI();
+    }, 1000);
+  });
+
+  document.getElementById("pomoPauseBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (pomoInterval) clearInterval(pomoInterval);
+    pomoRunning = false;
+    updatePomoUI();
+  });
+
+  document.getElementById("pomoResetBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    resetPomoFromInputs();
+  });
+
+  function updateSwDisplay() {
+    swDisplay.textContent = formatHHMMSS(swElapsedSec);
+  }
+
+  document.getElementById("swStartBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (swRunning) return;
+    swRunning = true;
+    swInterval = setInterval(function() {
+      swElapsedSec += 1;
+      updateSwDisplay();
+    }, 1000);
+  });
+
+  document.getElementById("swStopBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (swInterval) clearInterval(swInterval);
+    swRunning = false;
+  });
+
+  document.getElementById("swLapBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (swElapsedSec <= 0) return;
+    swLaps.unshift("ラップ " + (swLaps.length + 1) + ": " + formatHHMMSS(swElapsedSec) + " (" + formatDateTime().slice(-5) + ")");
+    renderSwLaps();
+  });
+
+  document.getElementById("swResetBtn").addEventListener("click", function() {
+    if (!requireRecorder()) return;
+    if (swInterval) clearInterval(swInterval);
+    swRunning = false;
+    swElapsedSec = 0;
+    swLaps = [];
+    updateSwDisplay();
+    renderSwLaps();
+  });
+
+  function renderSwLaps() {
+    if (swLaps.length === 0) {
+      swLapList.textContent = "ラップ履歴: なし";
+      return;
+    }
+    swLapList.innerHTML = swLaps.join("<br>");
+  }
+
+  function recordStudyDuration(modeLabel, seconds, selectedTaskId, extraNote) {
+    if (!requireRecorder()) return;
+    if (seconds <= 0) {
+      alert("記録する計測時間が0秒です。計測を進めてから記録してください。");
+      return;
+    }
+
+    var nowMs = new Date().getTime();
+    var nowStr = formatDateTime(nowMs);
+    var targetLabel = "一般学習";
+
+    var tasks = roomData.tasks || [];
+    if (selectedTaskId && selectedTaskId !== "GENERAL") {
+      for (var i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === selectedTaskId) {
+          tasks[i].studySeconds = (tasks[i].studySeconds || 0) + seconds;
+          tasks[i].updatedAt = nowStr;
+          tasks[i].updatedTs = nowMs;
+          targetLabel = tasks[i].subject + "（" + tasks[i].type + "）";
+          break;
+        }
+      }
+    }
+
+    var displayMode = extraNote ? (modeLabel + "・" + extraNote) : modeLabel;
+
+    roomData.timeLogs = roomData.timeLogs || [];
+    roomData.timeLogs.unshift({
+      id: "log_" + nowMs + "_" + Math.floor(Math.random() * 1000),
+      mode: displayMode,
+      seconds: seconds,
+      durationText: formatDurationText(seconds),
+      targetLabel: targetLabel,
+      recordedAt: nowStr,
+      recordedBy: myDeviceLabel
+    });
+
+    pushRoomUpdate();
+  }
+
+  document.getElementById("recordTimerBtn").addEventListener("click", function() {
+    var elapsed = Math.max(0, timerInitialSec - timerRemainingSec);
+    if (elapsed === 0 && timerInitialSec > 0 && timerRemainingSec === 0) {
+      elapsed = timerInitialSec;
+    }
+    recordStudyDuration("タイマー", elapsed, timerTaskSelect.value, "");
+  });
+
+  document.getElementById("recordPomoBtn").addEventListener("click", function() {
+    if (pomoUnrecordedStudySec <= 0) {
+      alert("未記録のポモドーロ勉強時間が0秒です（完了したセットは自動記録済みです）。");
+      return;
+    }
+    var secToSave = pomoUnrecordedStudySec;
+    pomoUnrecordedStudySec = 0;
+    var cycleInfo = "手動記録 " + pomoCurrentCycle + "/" + pomoTotalCycles + "回目";
+    recordStudyDuration("ポモドーロ", secToSave, pomoTaskSelect.value, cycleInfo);
+  });
+
+  document.getElementById("recordSwBtn").addEventListener("click", function() {
+    recordStudyDuration("ストップウォッチ", swElapsedSec, swTaskSelect.value, "");
+  });
+
+  window.deleteTimeLog = function(logId) {
+    if (!requireRecorder()) return;
+    if (!confirm("この時間記録を削除しますか？")) return;
+    var logs = roomData.timeLogs || [];
+    var nextLogs = [];
+    for (var i = 0; i < logs.length; i++) {
+      if (logs[i].id !== logId) {
+        nextLogs.push(logs[i]);
+      }
+    }
+    roomData.timeLogs = nextLogs;
+    pushRoomUpdate();
+  };
+
+  function populateTaskSelectors() {
+    var prevTimerVal = timerTaskSelect.value;
+    var prevPomoVal = pomoTaskSelect.value;
+    var prevSwVal = swTaskSelect.value;
+    var tasks = roomData.tasks || [];
+
+    var optionsHtml = '<option value="GENERAL">一般学習（特定の教科指定なし）</option>';
+    for (var i = 0; i < tasks.length; i++) {
+      var t = tasks[i];
+      var label = "[" + t.level + "] " + t.subject + " - " + t.type + " (" + t.currentPage + "/" + t.targetPage + "P)";
+      optionsHtml += '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(label) + '</option>';
+    }
+
+    timerTaskSelect.innerHTML = optionsHtml;
+    pomoTaskSelect.innerHTML = optionsHtml;
+    swTaskSelect.innerHTML = optionsHtml;
+
+    if (prevTimerVal) timerTaskSelect.value = prevTimerVal;
+    if (prevPomoVal) pomoTaskSelect.value = prevPomoVal;
+    if (prevSwVal) swTaskSelect.value = prevSwVal;
+  }
+
+  function renderTimeLogs() {
+    var logs = roomData.timeLogs || [];
+    if (logs.length === 0) {
+      timeLogList.innerHTML = '<div class="empty-msg">時間記録はまだありません</div>';
+      return;
+    }
+
+    var disabledAttr = (currentActor !== "recorder") ? "disabled" : "";
+    var html = "";
+    for (var i = 0; i < logs.length; i++) {
+      var l = logs[i];
+      html += '<div class="time-log-item">';
+      html += '  <div>';
+      html += '    <div class="time-log-main">[' + escapeHtml(l.mode) + '] +' + escapeHtml(l.durationText) + '</div>';
+      html += '    <div style="font-size:0.78rem; color:#e2e8f0;">対象: ' + escapeHtml(l.targetLabel) + '</div>';
+      html += '    <div class="time-log-sub">' + escapeHtml(l.recordedAt) + ' / ' + escapeHtml(l.recordedBy || "") + '</div>';
+      html += '  </div>';
+      html += '  <button type="button" class="btn-delete-mini" ' + disabledAttr + ' title="削除" onclick="deleteTimeLog(\'' + escapeHtml(l.id) + '\')">✕</button>';
+      html += '</div>';
+    }
+    timeLogList.innerHTML = html;
+  }
+
+  window.approveDevice = function(devId) {
+    if (!isHostAdmin) return;
+    var pending = roomData.pendingDevices || [];
+    var targetObj = null;
+    var nextPending = [];
+
+    for (var i = 0; i < pending.length; i++) {
+      if (pending[i].id === devId) {
+        targetObj = pending[i];
+      } else {
+        nextPending.push(pending[i]);
+      }
+    }
+    roomData.pendingDevices = nextPending;
+
+    if (targetObj) {
+      roomData.approvedDevices = roomData.approvedDevices || [];
+      roomData.approvedDevices.push({
+        id: targetObj.id,
+        label: targetObj.label,
+        approvedAt: formatDateTime()
+      });
+    }
+    pushRoomUpdate();
+  };
+
+  window.rejectPendingDevice = function(devId) {
+    if (!isHostAdmin) return;
+    var pending = roomData.pendingDevices || [];
+    var nextPending = [];
+    for (var i = 0; i < pending.length; i++) {
+      if (pending[i].id !== devId) {
+        nextPending.push(pending[i]);
+      }
+    }
+    roomData.pendingDevices = nextPending;
+    pushRoomUpdate();
+  };
+
+  window.revokeApprovedDevice = function(devId) {
+    if (!isHostAdmin) return;
+    if (devId === myDeviceId) {
+      alert("管理者自身のデバイスは解除できません。");
+      return;
+    }
+    if (!confirm("デバイス「" + devId + "」の閲覧許可を取り消しますか？")) return;
+
+    var approved = roomData.approvedDevices || [];
+    var nextApproved = [];
+    for (var i = 0; i < approved.length; i++) {
+      if (approved[i].id !== devId) {
+        nextApproved.push(approved[i]);
+      }
+    }
+    roomData.approvedDevices = nextApproved;
+    pushRoomUpdate();
+  };
+
+  function renderDeviceAdminPanel() {
+    if (!isHostAdmin) return;
+    var pending = roomData.pendingDevices || [];
+    var approved = roomData.approvedDevices || [];
+    var html = "";
+
+    for (var i = 0; i < pending.length; i++) {
+      var p = pending[i];
+      html += '<div class="device-chip pending">';
+      html += '  <div>';
+      html += '    <div style="color:#fbbf24; font-weight:bold;">【申請中】' + escapeHtml(p.label) + '</div>';
+      html += '    <div style="font-family:monospace; font-size:0.78rem;">' + escapeHtml(p.id) + '</div>';
+      html += '  </div>';
+      html += '  <button type="button" class="btn btn-success" style="padding:4px 8px; font-size:0.78rem;" onclick="approveDevice(\'' + escapeHtml(p.id) + '\')">許可する</button>';
+      html += '  <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:0.78rem;" onclick="rejectPendingDevice(\'' + escapeHtml(p.id) + '\')">拒否</button>';
+      html += '</div>';
+    }
+
+    for (var j = 0; j < approved.length; j++) {
+      var a = approved[j];
+      var isSelf = (a.id === myDeviceId);
+      html += '<div class="device-chip approved">';
+      html += '  <div>';
+      html += '    <div style="color:#4ade80; font-weight:bold;">✓ 許可済: ' + escapeHtml(a.label) + '</div>';
+      html += '    <div style="font-family:monospace; font-size:0.78rem;">' + escapeHtml(a.id) + '</div>';
+      html += '  </div>';
+      if (!isSelf) {
+        html += '  <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="revokeApprovedDevice(\'' + escapeHtml(a.id) + '\')">許可取消</button>';
+      }
+      html += '</div>';
+    }
+
+    if (!html) {
+      html = '<div style="font-size:0.82rem; color:#94a3b8;">現在登録されているデバイスはありません</div>';
+    }
+    deviceListContainer.innerHTML = html;
+  }
+
+  function populateSubjects() {
+    var level = levelSelect.value;
+    subjectSelect.innerHTML = "";
+
+    if (level === "小・中") {
+      for (var i = 0; i < SUBJECTS_ES_JHS.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = SUBJECTS_ES_JHS[i];
+        opt.textContent = SUBJECTS_ES_JHS[i];
+        subjectSelect.appendChild(opt);
+      }
+    } else {
+      for (var g = 0; g < SUBJECTS_HS.length; g++) {
+        var groupObj = SUBJECTS_HS[g];
+        var optgroup = document.createElement("optgroup");
+        optgroup.label = groupObj.group;
+        for (var j = 0; j < groupObj.items.length; j++) {
+          var subOpt = document.createElement("option");
+          subOpt.value = groupObj.items[j];
+          subOpt.textContent = groupObj.items[j];
+          optgroup.appendChild(subOpt);
+        }
+        subjectSelect.appendChild(optgroup);
+      }
+    }
+  }
+
+  addForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+    if (!requireRecorder()) return;
+
+    var level = levelSelect.value;
+    var subject = subjectSelect.value;
+    var type = typeSelect.value;
+    var current = parseInt(currentPageInput.value, 10) || 0;
+    var target = parseInt(targetPageInput.value, 10) || 1;
+
+    if (target < 1) target = 1;
+    if (current < 0) current = 0;
+
+    var nowMs = new Date().getTime();
+    var nowStr = formatDateTime(nowMs);
+    var initialStatus = current >= target ? "requested" : "progress";
+
+    var newTask = {
+      id: "t_" + nowMs + "_" + Math.floor(Math.random() * 1000),
+      level: level,
+      subject: subject,
+      type: type,
+      currentPage: current,
+      targetPage: target,
+      studySeconds: 0,
+      status: initialStatus,
+      createdAt: nowStr,
+      updatedAt: nowStr,
+      updatedTs: nowMs,
+      completedAt: initialStatus === "done" ? nowStr : "",
+      completedTs: initialStatus === "done" ? nowMs : 0
+    };
+
+    roomData.tasks = roomData.tasks || [];
+    roomData.tasks.unshift(newTask);
+    currentPageInput.value = 0;
+    pushRoomUpdate();
+  });
+
+  window.updatePage = function(id, delta) {
+    if (!requireRecorder()) return;
+    var nowMs = new Date().getTime();
+    var nowStr = formatDateTime(nowMs);
+    var tasks = roomData.tasks || [];
+
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].id === id) {
+        var nextVal = tasks[i].currentPage + delta;
+        if (nextVal < 0) nextVal = 0;
+        tasks[i].currentPage = nextVal;
+        tasks[i].updatedAt = nowStr;
+        tasks[i].updatedTs = nowMs;
+
+        if (tasks[i].status === "progress" && tasks[i].currentPage >= tasks[i].targetPage) {
+          tasks[i].status = "requested";
+        }
+        break;
+      }
+    }
+    pushRoomUpdate();
+  };
+
+  window.setExactPage = function(id) {
+    if (!requireRecorder()) return;
+    var nowMs = new Date().getTime();
+    var nowStr = formatDateTime(nowMs);
+    var tasks = roomData.tasks || [];
+
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].id === id) {
+        var input = prompt("現在のページ数を入力してください（確認ページ: " + tasks[i].targetPage + "P）", tasks[i].currentPage);
+        if (input === null) return;
+        var num = parseInt(input, 10);
+        if (isNaN(num) || num < 0) return;
+        tasks[i].currentPage = num;
+        tasks[i].updatedAt = nowStr;
+        tasks[i].updatedTs = nowMs;
+        if (tasks[i].status === "progress" && tasks[i].currentPage >= tasks[i].targetPage) {
+          tasks[i].status = "requested";
+        }
+        break;
+      }
+    }
+    pushRoomUpdate();
+  };
+
+  window.advanceCheckStatus = function(id) {
+    if (!requireChecker()) return;
+    var nowMs = new Date().getTime();
+    var nowStr = formatDateTime(nowMs);
+    var tasks = roomData.tasks || [];
+
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].id === id) {
+        if (tasks[i].status === "requested") {
+          tasks[i].status = "checking";
+          tasks[i].updatedAt = nowStr;
+          tasks[i].updatedTs = nowMs;
+        } else if (tasks[i].status === "checking") {
+          tasks[i].status = "done";
+          tasks[i].updatedAt = nowStr;
+          tasks[i].updatedTs = nowMs;
+          tasks[i].completedAt = nowStr;
+          tasks[i].completedTs = nowMs;
+        }
+        break;
+      }
+    }
+    pushRoomUpdate();
+  };
+
+  window.deleteTask = function(id) {
+    if (!requireRecorder()) return;
+    if (!confirm("この記録を削除しますか？")) return;
+    var tasks = roomData.tasks || [];
+    var nextTasks = [];
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].id !== id) {
+        nextTasks.push(tasks[i]);
+      }
+    }
+    roomData.tasks = nextTasks;
+    pushRoomUpdate();
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function createCardHtml(task) {
+    var pct = Math.min(100, Math.round((task.currentPage / task.targetPage) * 100));
+    var levelClass = task.level === "高校" ? "tag-level hs" : "tag-level";
+    var barClass = task.status === "done" ? "progress-bar-fill done-bar" : "progress-bar-fill";
+    var studySec = task.studySeconds || 0;
+    var isRec = (currentActor === "recorder");
+    var isChk = (currentActor === "checker");
+    var recDisabledAttr = isRec ? "" : "disabled";
+
+    var html = '<div class="card">';
+    html += '  <div class="card-top">';
+    html += '    <div class="tags">';
+    html += '      <span class="' + levelClass + '">' + escapeHtml(task.level) + '</span>';
+    html += '      <span class="tag-subject">' + escapeHtml(task.subject) + '</span>';
+    html += '      <span class="tag-type">' + escapeHtml(task.type) + '</span>';
+    html += '    </div>';
+    html += '    <button type="button" class="btn-delete-mini" ' + recDisabledAttr + ' title="削除" onclick="deleteTask(\'' + task.id + '\')">✕</button>';
+    html += '  </div>';
+
+    html += '  <div class="progress-info">';
+    html += '    ページ進捗: <span class="progress-numbers">' + task.currentPage + ' / ' + task.targetPage + ' P</span>';
+    html += '  </div>';
+
+    html += '  <div class="study-time-badge">累計学習時間: ' + escapeHtml(formatDurationText(studySec)) + '</div>';
+
+    html += '  <div class="progress-bar-bg"><div class="' + barClass + '" style="width:' + pct + '%;"></div></div>';
+
+    if (task.status === "progress") {
+      html += '  <div class="card-controls">';
+      html += '    <button type="button" class="btn-step" ' + recDisabledAttr + ' onclick="updatePage(\'' + task.id + '\', -1)">-1P</button>';
+      html += '    <button type="button" class="btn-step plus" ' + recDisabledAttr + ' onclick="updatePage(\'' + task.id + '\', 1)">+1P</button>';
+      html += '    <button type="button" class="btn-step plus" ' + recDisabledAttr + ' onclick="updatePage(\'' + task.id + '\', 5)">+5P</button>';
+      html += '    <button type="button" class="btn-step" ' + recDisabledAttr + ' onclick="setExactPage(\'' + task.id + '\')">直接入力</button>';
+      html += '  </div>';
+      if (!isRec) {
+        html += '  <div class="locked-hint">※「記録者」選択時のみページ更新できます</div>';
+      }
+    } else if (task.status === "requested") {
+      var boxClassReq = isChk ? "check-action-box" : "check-action-box disabled-box";
+      var chkDisabledAttrReq = isChk ? "" : "disabled";
+      html += '  <label class="' + boxClassReq + '" onclick="advanceCheckStatus(\'' + task.id + '\')">';
+      html += '    <input type="checkbox" ' + chkDisabledAttrReq + ' />';
+      html += '    <span class="check-action-label">チェック開始（チェック中へ移動）</span>';
+      html += '  </label>';
+      if (!isChk) {
+        html += '  <div class="locked-hint">※「チェック係」選択時のみチェック操作できます</div>';
+      }
+    } else if (task.status === "checking") {
+      var boxClassChk = isChk ? "check-action-box" : "check-action-box disabled-box";
+      var chkDisabledAttrChk = isChk ? "" : "disabled";
+      html += '  <label class="' + boxClassChk + '" onclick="advanceCheckStatus(\'' + task.id + '\')">';
+      html += '    <input type="checkbox" ' + chkDisabledAttrChk + ' />';
+      html += '    <span class="check-action-label">確認完了（チェック済みへ移動）</span>';
+      html += '  </label>';
+      if (!isChk) {
+        html += '  <div class="locked-hint">※「チェック係」選択時のみチェック操作できます</div>';
+      }
+    } else if (task.status === "done") {
+      html += '  <div class="done-badge">✓ チェック完了</div>';
+    }
+
+    var createdDisplay = task.createdAt || task.updatedAt || "";
+    var updatedDisplay = task.updatedAt || "";
+    var completedDisplay = task.completedAt || task.updatedAt || "";
+
+    html += '  <div class="datetime-meta">';
+    if (task.status === "done") {
+      html += '    <div>完了日時: ' + escapeHtml(completedDisplay) + '</div>';
+      html += '    <div>登録日時: ' + escapeHtml(createdDisplay) + '</div>';
+    } else {
+      html += '    <div>更新日時: ' + escapeHtml(updatedDisplay) + '</div>';
+      html += '    <div>登録日時: ' + escapeHtml(createdDisplay) + '</div>';
+    }
+    html += '  </div>';
+
+    html += '</div>';
+    return html;
+  }
+
+  function renderAll() {
+    renderDeviceAdminPanel();
+    populateTaskSelectors();
+    renderTimeLogs();
+
+    var tasks = roomData.tasks || [];
+    var lists = {
+      progress: [],
+      requested: [],
+      checking: [],
+      done: []
+    };
+
+    for (var i = 0; i < tasks.length; i++) {
+      var st = tasks[i].status;
+      if (lists[st]) {
+        lists[st].push(tasks[i]);
+      }
+    }
+
+    lists.done.sort(function(a, b) {
+      var tsA = a.completedTs || a.updatedTs || 0;
+      var tsB = b.completedTs || b.updatedTs || 0;
+      return tsB - tsA;
+    });
+
+    var statuses = ["progress", "requested", "checking", "done"];
+    for (var s = 0; s < statuses.length; s++) {
+      var key = statuses[s];
+      var container = document.getElementById("list-" + key);
+      var counter = document.getElementById("count-" + key);
+      var arr = lists[key];
+
+      counter.textContent = arr.length;
+
+      if (arr.length === 0) {
+        container.innerHTML = '<div class="empty-msg">項目はありません</div>';
+      } else {
+        var buf = "";
+        for (var j = 0; j < arr.length; j++) {
+          buf += createCardHtml(arr[j]);
+        }
+        container.innerHTML = buf;
+      }
+    }
+  }
+
+  levelSelect.addEventListener("change", populateSubjects);
+
+  document.getElementById("manualPullBtn").addEventListener("click", function() {
+    pullLatestAndVerify(true);
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", function() {
+    if (syncTimer) clearInterval(syncTimer);
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    location.reload();
+  });
+
+  initDeviceIdentity();
+  populateSubjects();
+  applyActorSelection(currentActor);
+  applyTimerInput();
+  resetPomoFromInputs();
+  updateSwDisplay();
+  renderSwLaps();
+
+  try {
+    var savedSessionRaw = localStorage.getItem(SESSION_KEY);
+    if (savedSessionRaw) {
+      var sess = JSON.parse(savedSessionRaw);
+      if (sess && sess.systemId) {
+        fetchRoomData(sess.systemId, function(err, data) {
+          if (data) {
+            if (sess.isHost && data.hostDeviceId === myDeviceId) {
+              enterAuthorizedApp(sess.systemId, true, data);
+            } else if (!sess.isHost && isDeviceApproved(data, myDeviceId)) {
+              enterAuthorizedApp(sess.systemId, false, data);
+            } else if (err === "OFFLINE_CACHE") {
+              enterAuthorizedApp(sess.systemId, !!sess.isHost, data);
+              setSyncWarning("通信状況を確認してください（キャッシュ表示）");
+            } else {
+              localStorage.removeItem(SESSION_KEY);
+            }
+          }
+        });
+      }
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
 
