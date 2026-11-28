@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>勉強進捗状況記録システム（タイマー＆全リスト共有版）</title>
+<title>勉強進捗状況記録システム（リアルタイム同期強化版）</title>
 <style>
   * {
     box-sizing: border-box;
@@ -677,6 +677,24 @@
     font-weight: bold;
     color: #f8fafc;
   }
+  .btn-revert {
+    margin-top: 6px;
+    background-color: #334155;
+    border: 1px solid #64748b;
+    color: #f8fafc;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-revert:hover:not(:disabled) {
+    background-color: #475569;
+  }
+  .btn-revert:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
   .locked-hint {
     font-size: 0.74rem;
     color: #94a3b8;
@@ -710,7 +728,7 @@
 
 <div id="gateScreen" class="gate-wrapper">
   <div class="gate-title">勉強進捗状況記録システム（デバイス認証）</div>
-  <p class="gate-sub">iPhone（管理者）で指定・許可されたデバイス以外は閲覧できません。</p>
+  <p class="gate-sub">iPhone（チェック係・管理者）で指定・許可されたデバイス以外は閲覧できません。</p>
 
   <div class="my-device-box">
     <div>この端末の固有デバイスID（自動識別）:</div>
@@ -719,7 +737,7 @@
   </div>
 
   <div class="gate-section">
-    <h2>A. 閲覧・チェックを行う端末（PS4・その他デバイス）</h2>
+    <h2>A. 記録・閲覧を行う端末（PS4・その他デバイス）</h2>
     <p>管理者（iPhone）の「システムID」を入力してアクセス申請を行ってください。</p>
     <div class="gate-field">
       <label for="guestSystemIdInput">管理者（iPhone）のシステムID</label>
@@ -730,7 +748,7 @@
   </div>
 
   <div class="gate-section">
-    <h2>B. 指定する側（iPhone ホスト管理者）</h2>
+    <h2>B. チェック係・指定する側（iPhone ホスト管理者）</h2>
     <p>iPhoneから新しくシステムIDを発行するか、既存のシステムIDを管理者として開きます。</p>
     <div class="gate-field">
       <label for="hostSystemIdInput">システムID（空欄なら自動発行）</label>
@@ -751,7 +769,7 @@
       <div class="session-info">
         <span>システムID: <span class="sys-id-badge" id="headerSystemId">-</span></span>
         <span>端末: <strong id="headerRoleName" style="color:#fbbf24;">-</strong></span>
-        <span class="sync-status" id="syncStatus">同期中</span>
+        <span class="sync-status" id="syncStatus">リアルタイム同期中</span>
         <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" id="manualPullBtn">最新取得</button>
         <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:0.78rem;" id="logoutBtn">ロック</button>
       </div>
@@ -761,7 +779,7 @@
       <span>担当選択：</span>
       <button type="button" class="role-btn active" data-actor="recorder">記録者</button>
       <button type="button" class="role-btn" data-actor="checker">チェック係</button>
-      <span class="role-note" id="actorPermissionNote">現在「記録者」：進捗登録・ページ更新・時間記録が可能（チェック操作は不可）</span>
+      <span class="role-note" id="actorPermissionNote">現在「記録者（PS4推奨）」：進捗登録・ページ更新・タイマー/ポモドーロ/ストップウォッチ記録が可能</span>
     </div>
   </header>
 
@@ -883,7 +901,7 @@
   </section>
 
   <section class="add-panel">
-    <h2>＋ 新しい勉強進捗を登録（記録者専用）</h2>
+    <h2>＋ 新しい勉強進捗を登録（記録者専用・PS4推奨）</h2>
     <form id="addForm" class="form-grid">
       <div class="form-group">
         <label for="levelSelect">学年区分</label>
@@ -986,7 +1004,7 @@
   var DEVICE_ID_KEY = "study_sys_my_device_id_v1";
   var SESSION_KEY = "study_sys_session_v1";
   var ACTOR_ROLE_KEY = "study_sys_actor_role_v1";
-  var LOCAL_ROOM_PREFIX = "study_sys_local_room_v12_";
+  var LOCAL_ROOM_PREFIX = "study_sys_local_room_v14_";
 
   var NTFY_BASE = "https://ntfy.sh/";
 
@@ -1026,9 +1044,12 @@
       var savedActor = localStorage.getItem(ACTOR_ROLE_KEY);
       if (savedActor === "recorder" || savedActor === "checker") {
         currentActor = savedActor;
+      } else {
+        currentActor = (myDeviceLabel === "iPhone") ? "checker" : "recorder";
       }
     } catch (e) {
       myDeviceId = "DEV-" + Math.floor(100000 + Math.random() * 900000);
+      currentActor = (myDeviceLabel === "iPhone") ? "checker" : "recorder";
     }
     document.getElementById("displayMyDeviceId").textContent = myDeviceId;
     document.getElementById("displayMyDeviceLabel").textContent = "検出された機種種別: " + myDeviceLabel;
@@ -1040,6 +1061,8 @@
   var liveBroadcastTimer = null;
   var waitApprovalTimer = null;
   var syncSeq = 0;
+  var isSavingNow = false;
+  var pendingSaveQueued = false;
 
   var roomData = {
     systemId: "",
@@ -1077,7 +1100,6 @@
   var targetPageInput = document.getElementById("targetPageInput");
   var addForm = document.getElementById("addForm");
 
-  // 1. タイマー状態
   var timerHourInput = document.getElementById("timerHourInput");
   var timerMinInput = document.getElementById("timerMinInput");
   var timerSecInput = document.getElementById("timerSecInput");
@@ -1088,7 +1110,6 @@
   var timerInterval = null;
   var timerLastTickMs = 0;
 
-  // 2. ポモドーロ状態
   var pomoStudyHourInput = document.getElementById("pomoStudyHourInput");
   var pomoStudyMinInput = document.getElementById("pomoStudyMinInput");
   var pomoStudySecInput = document.getElementById("pomoStudySecInput");
@@ -1109,7 +1130,6 @@
   var pomoUnrecordedStudySec = 0;
   var pomoLastTickMs = 0;
 
-  // 3. ストップウォッチ状態（0固定・表示のみ［時間・分・秒］）
   var swDisplay = document.getElementById("swDisplay");
   var swLapList = document.getElementById("swLapList");
   var swElapsedSec = 0;
@@ -1210,16 +1230,16 @@
     var cTs = candidate.lastModifiedTs || 0;
     var pTs = current.lastModifiedTs || 0;
     if (cRev !== pRev) return cRev > pRev;
-    return cTs >= pTs;
+    return cTs > pTs;
   }
 
   function fetchRoomData(sysId, callback) {
     var topic = getTopicName(sysId);
     var nonce = new Date().getTime() + "_" + (++syncSeq);
-    var url = NTFY_BASE + encodeURIComponent(topic) + "/json?poll=1&since=24h&cache=" + nonce;
+    var url = NTFY_BASE + encodeURIComponent(topic) + "/json?poll=1&since=5m&cache=" + nonce;
     var xhr = new XMLHttpRequest();
     xhr.open("GET", url, true);
-    xhr.timeout = 5000;
+    xhr.timeout = 2200;
     xhr.onreadystatechange = function() {
       if (xhr.readyState === 4) {
         if (xhr.status === 200 && xhr.responseText) {
@@ -1302,10 +1322,9 @@
     var nowMs = new Date().getTime();
     var deltaSec = 0;
     if (snap.updatedAtMs) {
-      deltaSec = Math.max(0, Math.floor((nowMs - snap.updatedAtMs) / 1000));
+      deltaSec = Math.max(0, Math.round((nowMs - snap.updatedAtMs) / 1000));
     }
 
-    // タイマー反映（自分が動かし中なら上書きしない）
     if (snap.timer && !timerRunning) {
       timerInitialSec = snap.timer.initialSec || 600;
       var rem = snap.timer.remainingSec || 0;
@@ -1316,7 +1335,6 @@
       timerDisplay.textContent = formatHHMMSS(timerRemainingSec);
     }
 
-    // ポモドーロ反映（自分が動かし中なら上書きしない）
     if (snap.pomo && !pomoRunning) {
       pomoStudySecConfig = snap.pomo.studySecConfig || 3600;
       pomoBreakSecConfig = snap.pomo.breakSecConfig || 900;
@@ -1332,7 +1350,6 @@
       updatePomoUI();
     }
 
-    // ストップウォッチ反映（自分が動かし中なら上書きしない）
     if (snap.sw && !swRunning) {
       var el = snap.sw.elapsedSec || 0;
       if (snap.sw.running) {
@@ -1346,6 +1363,13 @@
   }
 
   function saveRoomData(sysId, dataObj, callback) {
+    if (isSavingNow) {
+      pendingSaveQueued = true;
+      if (callback) callback(null);
+      return;
+    }
+    isSavingNow = true;
+
     var nowMs = new Date().getTime();
     if (!dataObj.lastModifiedTs || nowMs <= dataObj.lastModifiedTs) {
       nowMs = (dataObj.lastModifiedTs || 0) + 1;
@@ -1359,18 +1383,25 @@
     var url = NTFY_BASE + encodeURIComponent(topic);
     var xhr = new XMLHttpRequest();
     xhr.open("POST", url, true);
-    xhr.timeout = 5000;
+    xhr.timeout = 2500;
     xhr.onreadystatechange = function() {
       if (xhr.readyState === 4) {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          if (callback) callback(null);
-        } else {
-          if (callback) callback("NETWORK_ERROR");
+        isSavingNow = false;
+        var ok = (xhr.status >= 200 && xhr.status < 300);
+        if (callback) callback(ok ? null : "NETWORK_ERROR");
+        if (pendingSaveQueued) {
+          pendingSaveQueued = false;
+          saveRoomData(sysId, roomData);
         }
       }
     };
     xhr.ontimeout = function() {
+      isSavingNow = false;
       if (callback) callback("NETWORK_ERROR");
+      if (pendingSaveQueued) {
+        pendingSaveQueued = false;
+        saveRoomData(sysId, roomData);
+      }
     };
     xhr.send(JSON.stringify(dataObj));
   }
@@ -1378,7 +1409,7 @@
   function broadcastLiveClockIfActive() {
     if (!currentSystemId || currentActor !== "recorder") return;
     if (!timerRunning && !pomoRunning && !swRunning) return;
-    saveRoomData(currentSystemId, roomData, function() {});
+    saveRoomData(currentSystemId, roomData);
   }
 
   function isDeviceApproved(data, devId) {
@@ -1460,7 +1491,7 @@
           enterAuthorizedApp(sysId, false, data);
         }
       });
-    }, 2000);
+    }, 1500);
   }
 
   openHostBtn.addEventListener("click", function() {
@@ -1572,7 +1603,7 @@
     }
 
     applyActorSelection(currentActor);
-    setSyncOk("同期中...");
+    setSyncOk("リアルタイム同期中");
     renderAll();
     startRealtimeSync();
   }
@@ -1594,9 +1625,9 @@
     var isRec = (currentActor === "recorder");
     var noteEl = document.getElementById("actorPermissionNote");
     if (isRec) {
-      noteEl.textContent = "現在「記録者」：進捗登録・ページ更新・タイマー/ポモドーロ/ストップウォッチ記録が可能（チェック操作は不可）";
+      noteEl.textContent = "現在「記録者」：進捗登録・ページ更新・タイマー/ポモドーロ/ストップウォッチ記録が可能";
     } else {
-      noteEl.textContent = "現在「チェック係」：チェック申請中・チェック中のチェック操作が可能（進捗登録・ページ更新・時間記録は不可）";
+      noteEl.textContent = "現在「チェック係」：チェック申請中・チェック中のチェック操作・前の列へ戻す操作が可能";
     }
 
     levelSelect.disabled = !isRec;
@@ -1644,15 +1675,15 @@
     pullLatestAndVerify(false);
     syncTimer = setInterval(function() {
       pullLatestAndVerify(false);
-    }, 1500);
+    }, 1000);
 
     liveBroadcastTimer = setInterval(function() {
       broadcastLiveClockIfActive();
-    }, 1500);
+    }, 1000);
   }
 
   function pullLatestAndVerify(isManual) {
-    if (!currentSystemId) return;
+    if (!currentSystemId || isSavingNow) return;
     fetchRoomData(currentSystemId, function(err, latest) {
       if (!latest) {
         if (isManual) {
@@ -1682,7 +1713,7 @@
       if (err) {
         setSyncWarning("通信状況を確認してください（キャッシュ表示）");
       } else {
-        setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
+        setSyncOk("同期中 (" + formatDateTime().slice(-5) + ")");
       }
       renderAll();
     });
@@ -1716,9 +1747,6 @@
     return true;
   }
 
-  // =========================================================
-  // 1. タイマー（経過時刻ベース＋リアルタイム共有）
-  // =========================================================
   function applyTimerInput() {
     if (timerRunning) return;
     var totalSec = normalizeHMSInputs(timerHourInput, timerMinInput, timerSecInput);
@@ -1798,9 +1826,6 @@
     pushRoomUpdate();
   });
 
-  // =========================================================
-  // 2. ポモドーロ法（経過時刻ベース＋リアルタイム共有）
-  // =========================================================
   function getPomoStudySeconds() {
     var sec = normalizeHMSInputs(pomoStudyHourInput, pomoStudyMinInput, pomoStudySecInput);
     if (sec <= 0) {
@@ -1965,9 +1990,6 @@
     pushRoomUpdate();
   });
 
-  // =========================================================
-  // 3. ストップウォッチ（0固定・表示のみ［時間・分・秒］＋共有）
-  // =========================================================
   function updateSwDisplay() {
     swDisplay.textContent = formatHHMMSS(swElapsedSec);
   }
@@ -2381,6 +2403,27 @@
     pushRoomUpdate();
   };
 
+  window.revertCheckStatus = function(id, targetStatus) {
+    if (!requireChecker()) return;
+    var nowMs = new Date().getTime();
+    var nowStr = formatDateTime(nowMs);
+    var tasks = roomData.tasks || [];
+
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].id === id) {
+        tasks[i].status = targetStatus;
+        tasks[i].updatedAt = nowStr;
+        tasks[i].updatedTs = nowMs;
+        if (targetStatus !== "done") {
+          tasks[i].completedAt = "";
+          tasks[i].completedTs = 0;
+        }
+        break;
+      }
+    }
+    pushRoomUpdate();
+  };
+
   window.deleteTask = function(id) {
     if (!requireRecorder()) return;
     if (!confirm("この記録を削除しますか？")) return;
@@ -2411,6 +2454,7 @@
     var isRec = (currentActor === "recorder");
     var isChk = (currentActor === "checker");
     var recDisabledAttr = isRec ? "" : "disabled";
+    var chkDisabledAttr = isChk ? "" : "disabled";
 
     var html = '<div class="card">';
     html += '  <div class="card-top">';
@@ -2442,9 +2486,8 @@
       }
     } else if (task.status === "requested") {
       var boxClassReq = isChk ? "check-action-box" : "check-action-box disabled-box";
-      var chkDisabledAttrReq = isChk ? "" : "disabled";
       html += '  <label class="' + boxClassReq + '" onclick="advanceCheckStatus(\'' + task.id + '\')">';
-      html += '    <input type="checkbox" ' + chkDisabledAttrReq + ' />';
+      html += '    <input type="checkbox" ' + chkDisabledAttr + ' />';
       html += '    <span class="check-action-label">チェック開始（チェック中へ移動）</span>';
       html += '  </label>';
       if (!isChk) {
@@ -2452,16 +2495,20 @@
       }
     } else if (task.status === "checking") {
       var boxClassChk = isChk ? "check-action-box" : "check-action-box disabled-box";
-      var chkDisabledAttrChk = isChk ? "" : "disabled";
       html += '  <label class="' + boxClassChk + '" onclick="advanceCheckStatus(\'' + task.id + '\')">';
-      html += '    <input type="checkbox" ' + chkDisabledAttrChk + ' />';
+      html += '    <input type="checkbox" ' + chkDisabledAttr + ' />';
       html += '    <span class="check-action-label">確認完了（チェック済みへ移動）</span>';
       html += '  </label>';
+      html += '  <button type="button" class="btn-revert" ' + chkDisabledAttr + ' onclick="revertCheckStatus(\'' + task.id + '\', \'requested\')">← チェック申請中に戻す</button>';
       if (!isChk) {
         html += '  <div class="locked-hint">※「チェック係」選択時のみチェック操作できます</div>';
       }
     } else if (task.status === "done") {
       html += '  <div class="done-badge">✓ チェック完了</div>';
+      html += '  <div><button type="button" class="btn-revert" ' + chkDisabledAttr + ' onclick="revertCheckStatus(\'' + task.id + '\', \'checking\')">← チェック中に戻す</button></div>';
+      if (!isChk) {
+        html += '  <div class="locked-hint">※「チェック係」選択時のみ戻す操作できます</div>';
+      }
     }
 
     var createdDisplay = task.createdAt || task.updatedAt || "";
@@ -2576,4 +2623,5 @@
 </script>
 </body>
 </html>
+
 
