@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>勉強進捗状況記録システム（安定同期版）</title>
+<title>勉強進捗状況記録システム（Firebase無料・安定同期版）</title>
 <style>
   * {
     box-sizing: border-box;
@@ -30,33 +30,13 @@
     font-weight: bold;
     transition: opacity 0.15s;
   }
-  .btn:hover:not(:disabled) {
-    opacity: 0.88;
-  }
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-  .btn-primary {
-    background-color: #0284c7;
-    color: #ffffff;
-  }
-  .btn-success {
-    background-color: #16a34a;
-    color: #ffffff;
-  }
-  .btn-warning {
-    background-color: #d97706;
-    color: #ffffff;
-  }
-  .btn-danger {
-    background-color: #dc2626;
-    color: #ffffff;
-  }
-  .btn-secondary {
-    background-color: #475569;
-    color: #ffffff;
-  }
+  .btn:hover:not(:disabled) { opacity: 0.88; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background-color: #0284c7; color: #ffffff; }
+  .btn-success { background-color: #16a34a; color: #ffffff; }
+  .btn-warning { background-color: #d97706; color: #ffffff; }
+  .btn-danger { background-color: #dc2626; color: #ffffff; }
+  .btn-secondary { background-color: #475569; color: #ffffff; }
   input[type="text"],
   input[type="password"],
   input[type="number"],
@@ -69,11 +49,7 @@
     font-size: 0.95rem;
     min-height: 38px;
   }
-  input:disabled,
-  select:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+  input:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .gate-wrapper {
     max-width: 540px;
@@ -83,17 +59,8 @@
     border-radius: 12px;
     padding: 20px;
   }
-  .gate-title {
-    font-size: 1.25rem;
-    color: #38bdf8;
-    font-weight: bold;
-    margin-bottom: 6px;
-  }
-  .gate-sub {
-    font-size: 0.85rem;
-    color: #94a3b8;
-    margin-bottom: 16px;
-  }
+  .gate-title { font-size: 1.25rem; color: #38bdf8; font-weight: bold; margin-bottom: 6px; }
+  .gate-sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
   .my-device-box {
     background-color: #0f172a;
     border: 1px solid #334155;
@@ -102,12 +69,7 @@
     margin-bottom: 18px;
     font-size: 0.85rem;
   }
-  .my-device-id {
-    font-family: monospace;
-    font-size: 1.05rem;
-    font-weight: bold;
-    color: #fbbf24;
-  }
+  .my-device-id { font-family: monospace; font-size: 1.05rem; font-weight: bold; color: #fbbf24; }
   .gate-section {
     background-color: #0f172a;
     border: 1px solid #334155;
@@ -115,27 +77,10 @@
     padding: 14px;
     margin-bottom: 14px;
   }
-  .gate-section h2 {
-    font-size: 1rem;
-    color: #e2e8f0;
-    margin-bottom: 8px;
-  }
-  .gate-section p {
-    font-size: 0.82rem;
-    color: #94a3b8;
-    margin-bottom: 10px;
-  }
-  .gate-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 10px;
-  }
-  .gate-field label {
-    font-size: 0.8rem;
-    color: #cbd5e1;
-    font-weight: bold;
-  }
+  .gate-section h2 { font-size: 1rem; color: #e2e8f0; margin-bottom: 8px; }
+  .gate-section p { font-size: 0.82rem; color: #94a3b8; margin-bottom: 10px; }
+  .gate-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .gate-field label { font-size: 0.8rem; color: #cbd5e1; font-weight: bold; }
   .gate-status-msg {
     margin-top: 10px;
     padding: 10px;
@@ -161,11 +106,7 @@
     gap: 10px;
     margin-bottom: 10px;
   }
-  h1 {
-    font-size: 1.2rem;
-    color: #38bdf8;
-    font-weight: bold;
-  }
+  h1 { font-size: 1.2rem; color: #38bdf8; font-weight: bold; }
   .session-info {
     display: flex;
     flex-wrap: wrap;
@@ -192,22 +133,10 @@
     background-color: #065f46;
     color: #6ee7b7;
   }
-  .sync-status.warn {
-    background-color: #78350f;
-    color: #fde68a;
-  }
+  .sync-status.warn { background-color: #78350f; color: #fde68a; }
 
-  .role-switch {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  .role-switch span {
-    font-size: 0.85rem;
-    color: #cbd5e1;
-    font-weight: bold;
-  }
+  .role-switch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .role-switch span { font-size: 0.85rem; color: #cbd5e1; font-weight: bold; }
   .role-btn {
     background-color: #334155;
     color: #e2e8f0;
@@ -218,16 +147,8 @@
     font-weight: bold;
     cursor: pointer;
   }
-  .role-btn.active {
-    background-color: #0284c7;
-    border-color: #7dd3fc;
-    color: #ffffff;
-  }
-  .role-note {
-    font-size: 0.8rem;
-    color: #94a3b8;
-    margin-left: 4px;
-  }
+  .role-btn.active { background-color: #0284c7; border-color: #7dd3fc; color: #ffffff; }
+  .role-note { font-size: 0.8rem; color: #94a3b8; margin-left: 4px; }
 
   .admin-device-panel {
     background-color: #1e293b;
@@ -244,15 +165,8 @@
     gap: 8px;
     margin-bottom: 8px;
   }
-  .admin-device-header h2 {
-    font-size: 0.98rem;
-    color: #38bdf8;
-  }
-  .device-list-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .admin-device-header h2 { font-size: 0.98rem; color: #38bdf8; }
+  .device-list-grid { display: flex; flex-wrap: wrap; gap: 8px; }
   .device-chip {
     background-color: #0f172a;
     border: 1px solid #334155;
@@ -263,13 +177,8 @@
     align-items: center;
     gap: 8px;
   }
-  .device-chip.pending {
-    border-color: #f59e0b;
-    background-color: #271c0c;
-  }
-  .device-chip.approved {
-    border-color: #22c55e;
-  }
+  .device-chip.pending { border-color: #f59e0b; background-color: #271c0c; }
+  .device-chip.approved { border-color: #22c55e; }
 
   .clock-section {
     display: grid;
@@ -277,27 +186,15 @@
     gap: 12px;
     margin-bottom: 16px;
   }
-  @media (max-width: 1320px) {
-    .clock-section {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 680px) {
-    .clock-section {
-      grid-template-columns: 1fr;
-    }
-  }
+  @media (max-width: 1320px) { .clock-section { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px) { .clock-section { grid-template-columns: 1fr; } }
   .clock-box {
     background-color: #1e293b;
     border: 1px solid #334155;
     border-radius: 10px;
     padding: 14px 16px;
   }
-  .clock-box h2 {
-    font-size: 1rem;
-    color: #38bdf8;
-    margin-bottom: 8px;
-  }
+  .clock-box h2 { font-size: 1rem; color: #38bdf8; margin-bottom: 8px; }
   .time-display {
     font-family: monospace;
     font-size: 1.85rem;
@@ -329,11 +226,7 @@
     margin-bottom: 6px;
     text-align: center;
   }
-  .auto-rec-note {
-    font-size: 0.74rem;
-    color: #6ee7b7;
-    margin-bottom: 6px;
-  }
+  .auto-rec-note { font-size: 0.74rem; color: #6ee7b7; margin-bottom: 6px; }
   .hms-block {
     background-color: #0f172a;
     border: 1px solid #334155;
@@ -341,12 +234,7 @@
     padding: 7px 8px;
     margin-bottom: 8px;
   }
-  .hms-title {
-    font-size: 0.75rem;
-    font-weight: bold;
-    color: #94a3b8;
-    margin-bottom: 4px;
-  }
+  .hms-title { font-size: 0.75rem; font-weight: bold; color: #94a3b8; margin-bottom: 4px; }
   .input-inline-row {
     display: flex;
     flex-wrap: wrap;
@@ -361,12 +249,7 @@
     padding: 3px 5px;
     font-size: 0.82rem;
   }
-  .clock-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
+  .clock-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .record-clock-row {
     display: flex;
     flex-wrap: wrap;
@@ -377,13 +260,7 @@
     border-radius: 8px;
     border: 1px solid #334155;
   }
-  .record-clock-row select {
-    flex: 1;
-    min-width: 120px;
-    font-size: 0.82rem;
-    min-height: 34px;
-    padding: 4px 8px;
-  }
+  .record-clock-row select { flex: 1; min-width: 120px; font-size: 0.82rem; min-height: 34px; padding: 4px 8px; }
   .lap-list {
     max-height: 76px;
     overflow-y: auto;
@@ -394,13 +271,7 @@
     border-radius: 6px;
     padding: 6px 8px;
   }
-  .time-log-list {
-    max-height: 300px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+  .time-log-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
   .time-log-item {
     background-color: #0f172a;
     border: 1px solid #334155;
@@ -412,14 +283,8 @@
     align-items: center;
     gap: 8px;
   }
-  .time-log-main {
-    font-weight: bold;
-    color: #4ade80;
-  }
-  .time-log-sub {
-    font-size: 0.72rem;
-    color: #94a3b8;
-  }
+  .time-log-main { font-weight: bold; color: #4ade80; }
+  .time-log-sub { font-size: 0.72rem; color: #94a3b8; }
 
   .add-panel {
     background-color: #1e293b;
@@ -428,47 +293,15 @@
     padding: 14px 16px;
     margin-bottom: 16px;
   }
-  .add-panel h2 {
-    font-size: 1rem;
-    color: #e2e8f0;
-    margin-bottom: 10px;
-  }
-  .form-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: flex-end;
-  }
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .form-group label {
-    font-size: 0.8rem;
-    color: #94a3b8;
-    font-weight: bold;
-  }
-  .form-group input[type="number"] {
-    width: 95px;
-  }
+  .add-panel h2 { font-size: 1rem; color: #e2e8f0; margin-bottom: 10px; }
+  .form-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 0.8rem; color: #94a3b8; font-weight: bold; }
+  .form-group input[type="number"] { width: 95px; }
 
-  .board {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    align-items: start;
-  }
-  @media (max-width: 1100px) {
-    .board {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 640px) {
-    .board {
-      grid-template-columns: 1fr;
-    }
-  }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 1100px) { .board { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .board { grid-template-columns: 1fr; } }
 
   .column {
     background-color: #1e293b;
@@ -486,10 +319,7 @@
     margin-bottom: 10px;
     border-bottom: 1px solid #334155;
   }
-  .column-title {
-    font-size: 1rem;
-    font-weight: bold;
-  }
+  .column-title { font-size: 1rem; font-weight: bold; }
   .badge-count {
     background-color: #334155;
     color: #f8fafc;
@@ -501,13 +331,10 @@
 
   .col-progress { border-top: 5px solid #38bdf8; }
   .col-progress .column-title { color: #38bdf8; }
-
   .col-requested { border-top: 5px solid #f59e0b; }
   .col-requested .column-title { color: #fbbf24; }
-
   .col-checking { border-top: 5px solid #a855f7; }
   .col-checking .column-title { color: #c084fc; }
-
   .col-done { border-top: 5px solid #22c55e; }
   .col-done .column-title { color: #4ade80; }
 
@@ -531,19 +358,8 @@
     padding: 10px 12px;
     margin-bottom: 10px;
   }
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 6px;
-    margin-bottom: 6px;
-  }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   .tag-level {
     font-size: 0.72rem;
     font-weight: bold;
@@ -552,15 +368,8 @@
     background-color: #334155;
     color: #e2e8f0;
   }
-  .tag-level.hs {
-    background-color: #312e81;
-    color: #c7d2fe;
-  }
-  .tag-subject {
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: #f8fafc;
-  }
+  .tag-level.hs { background-color: #312e81; color: #c7d2fe; }
+  .tag-subject { font-size: 0.9rem; font-weight: bold; color: #f8fafc; }
   .tag-type {
     font-size: 0.75rem;
     font-weight: bold;
@@ -569,61 +378,18 @@
     background-color: #0369a1;
     color: #e0f2fe;
   }
-  .btn-delete-mini {
-    background: transparent;
-    border: none;
-    color: #64748b;
-    font-size: 1rem;
-    cursor: pointer;
-    padding: 0 4px;
-  }
-  .btn-delete-mini:hover:not(:disabled) {
-    color: #ef4444;
-  }
-  .btn-delete-mini:disabled {
-    opacity: 0.25;
-    cursor: not-allowed;
-  }
+  .btn-delete-mini { background: transparent; border: none; color: #64748b; font-size: 1rem; cursor: pointer; padding: 0 4px; }
+  .btn-delete-mini:hover:not(:disabled) { color: #ef4444; }
+  .btn-delete-mini:disabled { opacity: 0.25; cursor: not-allowed; }
 
-  .progress-info {
-    font-size: 0.9rem;
-    color: #cbd5e1;
-    margin-bottom: 4px;
-  }
-  .progress-numbers {
-    font-size: 1.05rem;
-    font-weight: bold;
-    color: #ffffff;
-  }
-  .study-time-badge {
-    font-size: 0.8rem;
-    color: #38bdf8;
-    font-weight: bold;
-    margin-bottom: 6px;
-  }
-  .progress-bar-bg {
-    width: 100%;
-    height: 8px;
-    background-color: #1e293b;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-bottom: 8px;
-  }
-  .progress-bar-fill {
-    height: 100%;
-    background-color: #38bdf8;
-    transition: width 0.2s;
-  }
-  .progress-bar-fill.done-bar {
-    background-color: #22c55e;
-  }
+  .progress-info { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 4px; }
+  .progress-numbers { font-size: 1.05rem; font-weight: bold; color: #ffffff; }
+  .study-time-badge { font-size: 0.8rem; color: #38bdf8; font-weight: bold; margin-bottom: 6px; }
+  .progress-bar-bg { width: 100%; height: 8px; background-color: #1e293b; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .progress-bar-fill { height: 100%; background-color: #38bdf8; transition: width 0.2s; }
+  .progress-bar-fill.done-bar { background-color: #22c55e; }
 
-  .card-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
+  .card-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .btn-step {
     background-color: #1e293b;
     border: 1px solid #475569;
@@ -634,17 +400,9 @@
     font-weight: bold;
     cursor: pointer;
   }
-  .btn-step:hover:not(:disabled) {
-    background-color: #334155;
-  }
-  .btn-step:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-  .btn-step.plus {
-    background-color: #0284c7;
-    border-color: #0284c7;
-  }
+  .btn-step:hover:not(:disabled) { background-color: #334155; }
+  .btn-step:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-step.plus { background-color: #0284c7; border-color: #0284c7; }
 
   .check-action-box {
     display: flex;
@@ -658,25 +416,10 @@
     cursor: pointer;
     user-select: none;
   }
-  .check-action-box.disabled-box {
-    opacity: 0.45;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-  .check-action-box:hover:not(.disabled-box) {
-    border-color: #94a3b8;
-  }
-  .check-action-box input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
-    cursor: pointer;
-    accent-color: #22c55e;
-  }
-  .check-action-label {
-    font-size: 0.88rem;
-    font-weight: bold;
-    color: #f8fafc;
-  }
+  .check-action-box.disabled-box { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+  .check-action-box:hover:not(.disabled-box) { border-color: #94a3b8; }
+  .check-action-box input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; accent-color: #22c55e; }
+  .check-action-label { font-size: 0.88rem; font-weight: bold; color: #f8fafc; }
   .btn-revert {
     margin-top: 6px;
     background-color: #334155;
@@ -688,40 +431,12 @@
     font-weight: bold;
     cursor: pointer;
   }
-  .btn-revert:hover:not(:disabled) {
-    background-color: #475569;
-  }
-  .btn-revert:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-  .locked-hint {
-    font-size: 0.74rem;
-    color: #94a3b8;
-    margin-top: 4px;
-  }
-
-  .done-badge {
-    display: inline-block;
-    margin-top: 4px;
-    font-size: 0.78rem;
-    font-weight: bold;
-    color: #4ade80;
-  }
-
-  .empty-msg {
-    font-size: 0.82rem;
-    color: #64748b;
-    text-align: center;
-    padding: 20px 0;
-  }
-  .datetime-meta {
-    font-size: 0.74rem;
-    color: #94a3b8;
-    margin-top: 8px;
-    padding-top: 6px;
-    border-top: 1px dashed #1e293b;
-  }
+  .btn-revert:hover:not(:disabled) { background-color: #475569; }
+  .btn-revert:disabled { opacity: 0.35; cursor: not-allowed; }
+  .locked-hint { font-size: 0.74rem; color: #94a3b8; margin-top: 4px; }
+  .done-badge { display: inline-block; margin-top: 4px; font-size: 0.78rem; font-weight: bold; color: #4ade80; }
+  .empty-msg { font-size: 0.82rem; color: #64748b; text-align: center; padding: 20px 0; }
+  .datetime-meta { font-size: 0.74rem; color: #94a3b8; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #1e293b; }
 </style>
 </head>
 <body class="actor-recorder">
@@ -769,7 +484,7 @@
       <div class="session-info">
         <span>システムID: <span class="sys-id-badge" id="headerSystemId">-</span></span>
         <span>端末: <strong id="headerRoleName" style="color:#fbbf24;">-</strong></span>
-        <span class="sync-status" id="syncStatus">安定同期中</span>
+        <span class="sync-status" id="syncStatus">Firebase同期中</span>
         <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" id="manualPullBtn">最新取得</button>
         <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:0.78rem;" id="logoutBtn">ロック</button>
       </div>
@@ -795,11 +510,7 @@
     <div class="clock-box">
       <h2>⏳ タイマー</h2>
       <div class="time-display" id="timerDisplay">00:10:00</div>
-      <div class="hms-labels">
-        <span>時間</span>
-        <span>分</span>
-        <span>秒</span>
-      </div>
+      <div class="hms-labels"><span>時間</span><span>分</span><span>秒</span></div>
       <div class="hms-block">
         <div class="hms-title">時間指定</div>
         <div class="input-inline-row">
@@ -828,11 +539,7 @@
       <div class="phase-badge" id="pomoPhaseBadge">待機中（1 / 2 回・勉強フェーズ）</div>
       <div class="auto-rec-note">✓ 勉強フェーズ完了ごとに自動でログへ記録されます</div>
       <div class="time-display" id="pomoDisplay">01:00:00</div>
-      <div class="hms-labels">
-        <span>時間</span>
-        <span>分</span>
-        <span>秒</span>
-      </div>
+      <div class="hms-labels"><span>時間</span><span>分</span><span>秒</span></div>
 
       <div class="hms-block">
         <div class="hms-title">勉強時間</div>
@@ -874,11 +581,7 @@
     <div class="clock-box">
       <h2>⏱ ストップウォッチ</h2>
       <div class="time-display" id="swDisplay">00:00:00</div>
-      <div class="hms-labels">
-        <span>時間</span>
-        <span>分</span>
-        <span>秒</span>
-      </div>
+      <div class="hms-labels"><span>時間</span><span>分</span><span>秒</span></div>
       <div class="clock-controls">
         <button type="button" class="btn btn-success recorder-only-btn" id="swStartBtn" style="padding:6px 10px; font-size:0.8rem;">スタート</button>
         <button type="button" class="btn btn-warning recorder-only-btn" id="swStopBtn" style="padding:6px 10px; font-size:0.8rem;">ストップ</button>
@@ -910,12 +613,10 @@
           <option value="高校">高校（分野別・体育除く＋自学・自習）</option>
         </select>
       </div>
-
       <div class="form-group">
         <label for="subjectSelect">教科・科目</label>
         <select id="subjectSelect"></select>
       </div>
-
       <div class="form-group">
         <label for="typeSelect">内容</label>
         <select id="typeSelect">
@@ -925,17 +626,14 @@
           <option value="ノート">ノート</option>
         </select>
       </div>
-
       <div class="form-group">
         <label for="currentPageInput">現在ページ</label>
         <input type="number" id="currentPageInput" min="0" value="0" required />
       </div>
-
       <div class="form-group">
         <label for="targetPageInput">確認ページ数（目標）</label>
         <input type="number" id="targetPageInput" min="1" value="10" required />
       </div>
-
       <div class="form-group">
         <button type="submit" class="btn btn-success recorder-only-btn" id="addSubmitBtn" style="height: 38px; padding: 0 18px;">リストに追加</button>
       </div>
@@ -979,15 +677,10 @@
 
 <script>
 (function() {
-  var SUBJECTS_ES_JHS = [
-    "国語",
-    "数学（算数）",
-    "英語",
-    "理科",
-    "社会",
-    "自学・自習"
-  ];
+  // ▼▼▼ ここにあなたのFirebase Realtime DatabaseのURLを貼り付けてください（末尾に / が付く形） ▼▼▼
+  var FIREBASE_DB_URL = "https://ここに自分のURLを入れる-default-rtdb.firebaseio.com/";
 
+  var SUBJECTS_ES_JHS = ["国語", "数学（算数）", "英語", "理科", "社会", "自学・自習"];
   var SUBJECTS_HS = [
     { group: "国語", items: ["現代の国語", "言語文化", "論理国語", "文学国語", "国語表現", "古典探究"] },
     { group: "地理歴史", items: ["地理総合", "地理探究", "歴史総合", "日本史探究", "世界史探究"] },
@@ -1004,11 +697,10 @@
   var DEVICE_ID_KEY = "study_sys_my_device_id_v1";
   var SESSION_KEY = "study_sys_session_v1";
   var ACTOR_ROLE_KEY = "study_sys_actor_role_v1";
-  var LOCAL_ROOM_PREFIX = "study_sys_local_room_v15_";
+  var LOCAL_ROOM_PREFIX = "study_sys_local_fb_v1_";
 
-  var NTFY_BASE = "https://ntfy.sh/";
-  var SYNC_INTERVAL_MS = 2500;
-  var XHR_TIMEOUT_MS = 5000;
+  var SYNC_INTERVAL_MS = 1500;
+  var XHR_TIMEOUT_MS = 4500;
 
   var myDeviceId = "";
   var myDeviceLabel = "";
@@ -1034,13 +726,12 @@
         myDeviceId = saved;
       } else {
         var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        var part1 = "";
-        var part2 = "";
+        var p1 = "", p2 = "";
         for (var i = 0; i < 4; i++) {
-          part1 += chars.charAt(Math.floor(Math.random() * chars.length));
-          part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+          p1 += chars.charAt(Math.floor(Math.random() * chars.length));
+          p2 += chars.charAt(Math.floor(Math.random() * chars.length));
         }
-        myDeviceId = "DEV-" + part1 + "-" + part2;
+        myDeviceId = "DEV-" + p1 + "-" + p2;
         localStorage.setItem(DEVICE_ID_KEY, myDeviceId);
       }
       var savedActor = localStorage.getItem(ACTOR_ROLE_KEY);
@@ -1062,7 +753,6 @@
   var syncTimer = null;
   var liveBroadcastTimer = null;
   var waitApprovalTimer = null;
-  var syncSeq = 0;
   var isSavingNow = false;
   var isFetchingNow = false;
   var pendingSaveQueued = false;
@@ -1085,7 +775,6 @@
   var guestSystemIdInput = document.getElementById("guestSystemIdInput");
   var requestAccessBtn = document.getElementById("requestAccessBtn");
   var guestStatusMsg = document.getElementById("guestStatusMsg");
-
   var hostSystemIdInput = document.getElementById("hostSystemIdInput");
   var hostPinInput = document.getElementById("hostPinInput");
   var openHostBtn = document.getElementById("openHostBtn");
@@ -1107,11 +796,7 @@
   var timerMinInput = document.getElementById("timerMinInput");
   var timerSecInput = document.getElementById("timerSecInput");
   var timerDisplay = document.getElementById("timerDisplay");
-  var timerInitialSec = 10 * 60;
-  var timerRemainingSec = 10 * 60;
-  var timerRunning = false;
-  var timerInterval = null;
-  var timerLastTickMs = 0;
+  var timerInitialSec = 10 * 60, timerRemainingSec = 10 * 60, timerRunning = false, timerInterval = null, timerLastTickMs = 0;
 
   var pomoStudyHourInput = document.getElementById("pomoStudyHourInput");
   var pomoStudyMinInput = document.getElementById("pomoStudyMinInput");
@@ -1122,24 +807,12 @@
   var pomoCyclesInput = document.getElementById("pomoCyclesInput");
   var pomoDisplay = document.getElementById("pomoDisplay");
   var pomoPhaseBadge = document.getElementById("pomoPhaseBadge");
-  var pomoRunning = false;
-  var pomoInterval = null;
-  var pomoCurrentCycle = 1;
-  var pomoTotalCycles = 2;
-  var pomoPhase = "study";
-  var pomoStudySecConfig = 60 * 60;
-  var pomoBreakSecConfig = 15 * 60;
-  var pomoRemainingSec = 60 * 60;
-  var pomoUnrecordedStudySec = 0;
-  var pomoLastTickMs = 0;
+  var pomoRunning = false, pomoInterval = null, pomoCurrentCycle = 1, pomoTotalCycles = 2, pomoPhase = "study";
+  var pomoStudySecConfig = 60 * 60, pomoBreakSecConfig = 15 * 60, pomoRemainingSec = 60 * 60, pomoUnrecordedStudySec = 0, pomoLastTickMs = 0;
 
   var swDisplay = document.getElementById("swDisplay");
   var swLapList = document.getElementById("swLapList");
-  var swElapsedSec = 0;
-  var swRunning = false;
-  var swInterval = null;
-  var swLastTickMs = 0;
-  var swLaps = [];
+  var swElapsedSec = 0, swRunning = false, swInterval = null, swLastTickMs = 0, swLaps = [];
 
   var timerTaskSelect = document.getElementById("timerTaskSelect");
   var pomoTaskSelect = document.getElementById("pomoTaskSelect");
@@ -1148,95 +821,57 @@
 
   function formatDateTime(ts) {
     var d = ts ? new Date(ts) : new Date();
-    var y = d.getFullYear();
-    var m = ("0" + (d.getMonth() + 1)).slice(-2);
-    var day = ("0" + d.getDate()).slice(-2);
-    var h = ("0" + d.getHours()).slice(-2);
-    var min = ("0" + d.getMinutes()).slice(-2);
-    return y + "/" + m + "/" + day + " " + h + ":" + min;
+    return d.getFullYear() + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + ("0" + d.getDate()).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
   }
-
   function formatHHMMSS(sec) {
     var s = Math.max(0, Math.floor(sec));
-    var h = Math.floor(s / 3600);
-    var m = Math.floor((s % 3600) / 60);
-    var r = s % 60;
-    return ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2) + ":" + ("0" + r).slice(-2);
+    return ("0" + Math.floor(s / 3600)).slice(-2) + ":" + ("0" + Math.floor((s % 3600) / 60)).slice(-2) + ":" + ("0" + (s % 60)).slice(-2);
   }
-
   function formatDurationText(sec) {
     var s = Math.max(0, Math.floor(sec));
-    var h = Math.floor(s / 3600);
-    var m = Math.floor((s % 3600) / 60);
-    var r = s % 60;
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
     if (h > 0) return h + "時間" + m + "分" + r + "秒";
     if (m > 0) return m + "分" + r + "秒";
     return r + "秒";
   }
-
   function normalizeHMSInputs(hInput, mInput, sInput) {
-    var h = parseInt(hInput.value, 10);
-    var m = parseInt(mInput.value, 10);
-    var s = parseInt(sInput.value, 10);
-    if (isNaN(h) || h < 0) h = 0;
-    if (isNaN(m) || m < 0) m = 0;
-    if (isNaN(s) || s < 0) s = 0;
-
-    if (s > 59) {
-      m += Math.floor(s / 60);
-      s = s % 60;
-    }
-    if (m > 59) {
-      h += Math.floor(m / 60);
-      m = m % 60;
-    }
+    var h = parseInt(hInput.value, 10) || 0, m = parseInt(mInput.value, 10) || 0, s = parseInt(sInput.value, 10) || 0;
+    if (h < 0) h = 0; if (m < 0) m = 0; if (s < 0) s = 0;
+    if (s > 59) { m += Math.floor(s / 60); s %= 60; }
+    if (m > 59) { h += Math.floor(m / 60); m %= 60; }
     if (h > 99) h = 99;
-
-    hInput.value = h;
-    mInput.value = m;
-    sInput.value = s;
+    hInput.value = h; mInput.value = m; sInput.value = s;
     return h * 3600 + m * 60 + s;
   }
-
   function generateSystemId() {
-    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    var suffix = "";
-    for (var i = 0; i < 6; i++) {
-      suffix += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", suffix = "";
+    for (var i = 0; i < 6; i++) suffix += chars.charAt(Math.floor(Math.random() * chars.length));
     return "SYS-2026-" + suffix;
   }
-
-  function getTopicName(sysId) {
-    return "STUDY_SYNC_" + String(sysId || "").replace(/[^A-Z0-9_-]/gi, "_");
+  function getFirebaseRoomUrl(sysId) {
+    var base = FIREBASE_DB_URL.replace(/\/+$/, "");
+    var safeId = String(sysId || "").replace(/[^A-Z0-9_-]/gi, "_");
+    return base + "/rooms/" + encodeURIComponent(safeId) + ".json";
   }
-
   function loadLocalRoomCache(sysId) {
-    try {
-      var raw = localStorage.getItem(LOCAL_ROOM_PREFIX + sysId);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
+    try { var raw = localStorage.getItem(LOCAL_ROOM_PREFIX + sysId); if (raw) return JSON.parse(raw); } catch (e) {}
     return null;
   }
-
   function saveLocalRoomCache(sysId, dataObj) {
-    try {
-      localStorage.setItem(LOCAL_ROOM_PREFIX + sysId, JSON.stringify(dataObj));
-    } catch (e) {}
+    try { localStorage.setItem(LOCAL_ROOM_PREFIX + sysId, JSON.stringify(dataObj)); } catch (e) {}
   }
-
   function isNewerRoom(candidate, current) {
     if (!candidate) return false;
     if (!current) return true;
-    var cRev = candidate.rev || 0;
-    var pRev = current.rev || 0;
-    var cTs = candidate.lastModifiedTs || 0;
-    var pTs = current.lastModifiedTs || 0;
-    if (cRev !== pRev) return cRev > pRev;
-    return cTs > pTs;
+    if ((candidate.rev || 0) !== (current.rev || 0)) return (candidate.rev || 0) > (current.rev || 0);
+    return (candidate.lastModifiedTs || 0) > (current.lastModifiedTs || 0);
   }
 
   function fetchRoomData(sysId, callback) {
+    if (FIREBASE_DB_URL.indexOf("ここに自分のURLを入れる") !== -1) {
+      callback("CONFIG_ERROR", null);
+      return;
+    }
     if (isFetchingNow) {
       var cachedBusy = loadLocalRoomCache(sysId);
       callback(cachedBusy ? "OFFLINE_CACHE" : "BUSY", cachedBusy || null);
@@ -1244,109 +879,65 @@
     }
     isFetchingNow = true;
 
-    var topic = getTopicName(sysId);
-    var nonce = new Date().getTime() + "_" + (++syncSeq);
-    var url = NTFY_BASE + encodeURIComponent(topic) + "/json?poll=1&since=5m&cache=" + nonce;
+    var url = getFirebaseRoomUrl(sysId) + "?_=" + new Date().getTime();
     var xhr = new XMLHttpRequest();
     xhr.open("GET", url, true);
     xhr.timeout = XHR_TIMEOUT_MS;
     xhr.onreadystatechange = function() {
       if (xhr.readyState === 4) {
         isFetchingNow = false;
-        if (xhr.status === 200 && xhr.responseText) {
+        if (xhr.status === 200) {
           try {
-            var lines = xhr.responseText.split("\n");
-            var latestRoom = null;
-            for (var i = 0; i < lines.length; i++) {
-              var line = lines[i].trim();
-              if (!line) continue;
-              var ev = JSON.parse(line);
-              if (ev && ev.event === "message" && ev.message) {
-                var parsed = JSON.parse(ev.message);
-                if (parsed && parsed.systemId === sysId) {
-                  if (isNewerRoom(parsed, latestRoom)) {
-                    latestRoom = parsed;
-                  }
-                }
-              }
-            }
-            if (latestRoom) {
-              if (!latestRoom.tasks) latestRoom.tasks = [];
-              if (!latestRoom.timeLogs) latestRoom.timeLogs = [];
-              if (!latestRoom.approvedDevices) latestRoom.approvedDevices = [];
-              if (!latestRoom.pendingDevices) latestRoom.pendingDevices = [];
-              saveLocalRoomCache(sysId, latestRoom);
-              callback(null, latestRoom);
+            var parsed = JSON.parse(xhr.responseText);
+            if (parsed && parsed.systemId === sysId) {
+              if (!parsed.tasks) parsed.tasks = [];
+              if (!parsed.timeLogs) parsed.timeLogs = [];
+              if (!parsed.approvedDevices) parsed.approvedDevices = [];
+              if (!parsed.pendingDevices) parsed.pendingDevices = [];
+              saveLocalRoomCache(sysId, parsed);
+              callback(null, parsed);
+              return;
+            } else if (parsed === null) {
+              callback("NOT_FOUND", null);
               return;
             }
           } catch (e) {}
         }
-
         var cached = loadLocalRoomCache(sysId);
-        if (cached) {
-          callback("OFFLINE_CACHE", cached);
-        } else {
-          callback("NETWORK_ERROR", null);
-        }
+        callback(cached ? "OFFLINE_CACHE" : "NETWORK_ERROR", cached || null);
       }
     };
     xhr.ontimeout = function() {
       isFetchingNow = false;
       var cached = loadLocalRoomCache(sysId);
-      if (cached) {
-        callback("OFFLINE_CACHE", cached);
-      } else {
-        callback("NETWORK_ERROR", null);
-      }
+      callback(cached ? "OFFLINE_CACHE" : "NETWORK_ERROR", cached || null);
     };
     xhr.send();
   }
 
   function buildClockSnapshot() {
-    var nowMs = new Date().getTime();
     return {
-      updatedAtMs: nowMs,
-      timer: {
-        initialSec: timerInitialSec,
-        remainingSec: timerRemainingSec,
-        running: timerRunning
-      },
+      updatedAtMs: new Date().getTime(),
+      timer: { initialSec: timerInitialSec, remainingSec: timerRemainingSec, running: timerRunning },
       pomo: {
-        studySecConfig: pomoStudySecConfig,
-        breakSecConfig: pomoBreakSecConfig,
-        remainingSec: pomoRemainingSec,
-        running: pomoRunning,
-        currentCycle: pomoCurrentCycle,
-        totalCycles: pomoTotalCycles,
-        phase: pomoPhase,
-        unrecordedStudySec: pomoUnrecordedStudySec
+        studySecConfig: pomoStudySecConfig, breakSecConfig: pomoBreakSecConfig,
+        remainingSec: pomoRemainingSec, running: pomoRunning,
+        currentCycle: pomoCurrentCycle, totalCycles: pomoTotalCycles,
+        phase: pomoPhase, unrecordedStudySec: pomoUnrecordedStudySec
       },
-      sw: {
-        elapsedSec: swElapsedSec,
-        running: swRunning,
-        laps: swLaps.slice(0, 20)
-      }
+      sw: { elapsedSec: swElapsedSec, running: swRunning, laps: swLaps.slice(0, 20) }
     };
   }
 
   function applyRemoteClockSnapshot(snap) {
     if (!snap) return;
-    var nowMs = new Date().getTime();
-    var deltaSec = 0;
-    if (snap.updatedAtMs) {
-      deltaSec = Math.max(0, Math.round((nowMs - snap.updatedAtMs) / 1000));
-    }
+    var deltaSec = snap.updatedAtMs ? Math.max(0, Math.round((new Date().getTime() - snap.updatedAtMs) / 1000)) : 0;
 
     if (snap.timer && !timerRunning) {
       timerInitialSec = snap.timer.initialSec || 600;
-      var rem = snap.timer.remainingSec || 0;
-      if (snap.timer.running) {
-        rem = Math.max(0, rem - deltaSec);
-      }
-      timerRemainingSec = rem;
+      timerRemainingSec = snap.timer.running ? Math.max(0, (snap.timer.remainingSec || 0) - deltaSec) : (snap.timer.remainingSec || 0);
       timerDisplay.textContent = formatHHMMSS(timerRemainingSec);
     }
-
     if (snap.pomo && !pomoRunning) {
       pomoStudySecConfig = snap.pomo.studySecConfig || 3600;
       pomoBreakSecConfig = snap.pomo.breakSecConfig || 900;
@@ -1354,61 +945,22 @@
       pomoTotalCycles = snap.pomo.totalCycles || 2;
       pomoPhase = snap.pomo.phase || "study";
       pomoUnrecordedStudySec = snap.pomo.unrecordedStudySec || 0;
-      var pRem = snap.pomo.remainingSec || 0;
-      if (snap.pomo.running) {
-        pRem = Math.max(0, pRem - deltaSec);
-      }
-      pomoRemainingSec = pRem;
+      pomoRemainingSec = snap.pomo.running ? Math.max(0, (snap.pomo.remainingSec || 0) - deltaSec) : (snap.pomo.remainingSec || 0);
       updatePomoUI();
     }
-
     if (snap.sw && !swRunning) {
-      var el = snap.sw.elapsedSec || 0;
-      if (snap.sw.running) {
-        el = el + deltaSec;
-      }
-      swElapsedSec = el;
+      swElapsedSec = snap.sw.running ? ((snap.sw.elapsedSec || 0) + deltaSec) : (snap.sw.elapsedSec || 0);
       swLaps = Array.isArray(snap.sw.laps) ? snap.sw.laps.slice(0, 20) : [];
       updateSwDisplay();
       renderSwLaps();
     }
   }
 
-  function sendPostPayload(sysId, payloadStr, attemptCount, callback) {
-    var topic = getTopicName(sysId);
-    var url = NTFY_BASE + encodeURIComponent(topic);
-    var xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.timeout = XHR_TIMEOUT_MS;
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState === 4) {
-        var ok = (xhr.status >= 200 && xhr.status < 300);
-        if (ok) {
-          if (callback) callback(null);
-          return;
-        }
-        if (attemptCount < 1) {
-          setTimeout(function() {
-            sendPostPayload(sysId, payloadStr, attemptCount + 1, callback);
-          }, 400);
-        } else {
-          if (callback) callback("NETWORK_ERROR");
-        }
-      }
-    };
-    xhr.ontimeout = function() {
-      if (attemptCount < 1) {
-        setTimeout(function() {
-          sendPostPayload(sysId, payloadStr, attemptCount + 1, callback);
-        }, 400);
-      } else {
-        if (callback) callback("NETWORK_ERROR");
-      }
-    };
-    xhr.send(payloadStr);
-  }
-
   function saveRoomData(sysId, dataObj, callback) {
+    if (FIREBASE_DB_URL.indexOf("ここに自分のURLを入れる") !== -1) {
+      if (callback) callback("CONFIG_ERROR");
+      return;
+    }
     if (isSavingNow) {
       pendingSaveQueued = true;
       if (callback) callback(null);
@@ -1417,23 +969,31 @@
     isSavingNow = true;
 
     var nowMs = new Date().getTime();
-    if (!dataObj.lastModifiedTs || nowMs <= dataObj.lastModifiedTs) {
-      nowMs = (dataObj.lastModifiedTs || 0) + 1;
-    }
+    if (!dataObj.lastModifiedTs || nowMs <= dataObj.lastModifiedTs) nowMs = (dataObj.lastModifiedTs || 0) + 1;
     dataObj.lastModifiedTs = nowMs;
     dataObj.rev = (dataObj.rev || 0) + 1;
     dataObj.clockState = buildClockSnapshot();
     saveLocalRoomCache(sysId, dataObj);
 
-    var payloadStr = JSON.stringify(dataObj);
-    sendPostPayload(sysId, payloadStr, 0, function(err) {
-      isSavingNow = false;
-      if (callback) callback(err);
-      if (pendingSaveQueued) {
-        pendingSaveQueued = false;
-        saveRoomData(sysId, roomData);
+    var url = getFirebaseRoomUrl(sysId);
+    var xhr = new XMLHttpRequest();
+    xhr.open("PUT", url, true);
+    xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+    xhr.timeout = XHR_TIMEOUT_MS;
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        isSavingNow = false;
+        var ok = (xhr.status >= 200 && xhr.status < 300);
+        if (callback) callback(ok ? null : "NETWORK_ERROR");
+        if (pendingSaveQueued) { pendingSaveQueued = false; saveRoomData(sysId, roomData); }
       }
-    });
+    };
+    xhr.ontimeout = function() {
+      isSavingNow = false;
+      if (callback) callback("NETWORK_ERROR");
+      if (pendingSaveQueued) { pendingSaveQueued = false; saveRoomData(sysId, roomData); }
+    };
+    xhr.send(JSON.stringify(dataObj));
   }
 
   function broadcastLiveClockIfActive() {
@@ -1446,62 +1006,42 @@
     if (!data) return false;
     if (data.hostDeviceId === devId) return true;
     var list = data.approvedDevices || [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id === devId) return true;
-    }
+    for (var i = 0; i < list.length; i++) if (list[i].id === devId) return true;
     return false;
   }
 
   function showGuestMsg(text, isError) {
     guestStatusMsg.textContent = text;
     guestStatusMsg.className = "gate-status-msg";
-    if (isError) {
-      guestStatusMsg.style.borderColor = "#ef4444";
-      guestStatusMsg.style.color = "#fca5a5";
-    } else {
-      guestStatusMsg.style.borderColor = "#f59e0b";
-      guestStatusMsg.style.color = "#fbbf24";
-    }
+    guestStatusMsg.style.borderColor = isError ? "#ef4444" : "#f59e0b";
+    guestStatusMsg.style.color = isError ? "#fca5a5" : "#fbbf24";
   }
 
   requestAccessBtn.addEventListener("click", function() {
     var sysId = guestSystemIdInput.value.trim().toUpperCase();
-    if (!sysId) {
-      showGuestMsg("管理者（iPhone）のシステムIDを入力してください。", true);
-      return;
-    }
-
+    if (!sysId) { showGuestMsg("管理者（iPhone）のシステムIDを入力してください。", true); return; }
     showGuestMsg("システムIDを照合しています...", false);
 
     fetchRoomData(sysId, function(err, data) {
-      if (!data || err === "NETWORK_ERROR") {
-        showGuestMsg("通信状況を確認してください。iPhone側でシステムIDが発行済みか、ネット接続をご確認ください。", true);
+      if (err === "CONFIG_ERROR") {
+        showGuestMsg("FirebaseのURLが未設定です。コード内の FIREBASE_DB_URL を設定してください。", true);
         return;
       }
-
+      if (err === "NOT_FOUND" || !data) {
+        showGuestMsg("システムIDが見つかりません。iPhone側で発行済みか、入力文字・ネット接続をご確認ください。", true);
+        return;
+      }
       if (isDeviceApproved(data, myDeviceId)) {
         enterAuthorizedApp(sysId, false, data);
         return;
       }
-
       var pending = data.pendingDevices || [];
       var alreadyPending = false;
-      for (var i = 0; i < pending.length; i++) {
-        if (pending[i].id === myDeviceId) {
-          alreadyPending = true;
-          break;
-        }
-      }
+      for (var i = 0; i < pending.length; i++) if (pending[i].id === myDeviceId) { alreadyPending = true; break; }
       if (!alreadyPending) {
-        pending.push({
-          id: myDeviceId,
-          label: myDeviceLabel,
-          requestedAt: formatDateTime()
-        });
+        pending.push({ id: myDeviceId, label: myDeviceLabel, requestedAt: formatDateTime() });
         data.pendingDevices = pending;
-        saveRoomData(sysId, data, function() {
-          startWaitingForApproval(sysId);
-        });
+        saveRoomData(sysId, data, function() { startWaitingForApproval(sysId); });
       } else {
         startWaitingForApproval(sysId);
       }
@@ -1509,10 +1049,7 @@
   });
 
   function startWaitingForApproval(sysId) {
-    showGuestMsg(
-      "【承認待ち】iPhone（管理者）へアクセス申請を送信しました。iPhone画面でデバイスID「" + myDeviceId + "」が許可されるまでお待ちください。",
-      false
-    );
+    showGuestMsg("【承認待ち】iPhone（管理者）へアクセス申請を送信しました。iPhone画面でデバイスID「" + myDeviceId + "」が許可されるまでお待ちください。", false);
     if (waitApprovalTimer) clearInterval(waitApprovalTimer);
     waitApprovalTimer = setInterval(function() {
       fetchRoomData(sysId, function(err, data) {
@@ -1525,13 +1062,13 @@
   }
 
   openHostBtn.addEventListener("click", function() {
-    var inputSysId = hostSystemIdInput.value.trim().toUpperCase();
-    var pin = hostPinInput.value.trim();
-
-    if (!pin || pin.length < 4) {
-      alert("管理者PINコードを4文字以上で入力してください。");
+    if (FIREBASE_DB_URL.indexOf("ここに自分のURLを入れる") !== -1) {
+      alert("先にコード内の FIREBASE_DB_URL にあなたのFirebase URLを貼り付けてください。");
       return;
     }
+    var inputSysId = hostSystemIdInput.value.trim().toUpperCase();
+    var pin = hostPinInput.value.trim();
+    if (!pin || pin.length < 4) { alert("管理者PINコードを4文字以上で入力してください。"); return; }
 
     if (!inputSysId) {
       var newSysId = generateSystemId();
@@ -1539,9 +1076,7 @@
         systemId: newSysId,
         hostDeviceId: myDeviceId,
         pin: pin,
-        approvedDevices: [
-          { id: myDeviceId, label: myDeviceLabel + "（管理者本体）", approvedAt: formatDateTime() }
-        ],
+        approvedDevices: [{ id: myDeviceId, label: myDeviceLabel + "（管理者本体）", approvedAt: formatDateTime() }],
         pendingDevices: [],
         tasks: [],
         timeLogs: [],
@@ -1551,177 +1086,101 @@
       };
       enterAuthorizedApp(newSysId, true, initialData);
       saveRoomData(newSysId, initialData, function(err) {
-        if (!err) {
-          setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
-        } else {
-          setSyncWarning("通信状況を確認してください（ローカル保存中）");
-        }
+        if (!err) setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
+        else setSyncWarning("Firebase送信エラー（ルール・URL確認）");
       });
       return;
     }
 
     fetchRoomData(inputSysId, function(err, data) {
-      if (!data) {
-        alert("通信状況を確認してください。システムIDを読み込めませんでした。");
-        return;
-      }
-      if (data.pin !== pin) {
-        alert("管理者PINコードが一致しません。");
-        return;
-      }
-
+      if (!data) { alert("システムIDを読み込めませんでした。URLやネット接続をご確認ください。"); return; }
+      if (data.pin !== pin) { alert("管理者PINコードが一致しません。"); return; }
       data.hostDeviceId = myDeviceId;
       if (!isDeviceApproved(data, myDeviceId)) {
         data.approvedDevices = data.approvedDevices || [];
-        data.approvedDevices.unshift({
-          id: myDeviceId,
-          label: myDeviceLabel + "（管理者）",
-          approvedAt: formatDateTime()
-        });
+        data.approvedDevices.unshift({ id: myDeviceId, label: myDeviceLabel + "（管理者）", approvedAt: formatDateTime() });
       }
       enterAuthorizedApp(inputSysId, true, data);
       saveRoomData(inputSysId, data, function(saveErr) {
-        if (!saveErr) {
-          setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
-        } else {
-          setSyncWarning("通信状況を確認してください（ローカル保存中）");
-        }
+        if (!saveErr) setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
+        else setSyncWarning("通信状況を確認してください（ローカル保存中）");
       });
     });
   });
 
-  function setSyncOk(msg) {
-    syncStatus.textContent = msg;
-    syncStatus.className = "sync-status";
-  }
-
-  function setSyncWarning(msg) {
-    syncStatus.textContent = msg;
-    syncStatus.className = "sync-status warn";
-  }
+  function setSyncOk(msg) { syncStatus.textContent = msg; syncStatus.className = "sync-status"; }
+  function setSyncWarning(msg) { syncStatus.textContent = msg; syncStatus.className = "sync-status warn"; }
 
   function enterAuthorizedApp(sysId, asHost, initialData) {
     if (waitApprovalTimer) clearInterval(waitApprovalTimer);
-
     currentSystemId = sysId;
     isHostAdmin = asHost;
     roomData = initialData;
     if (!roomData.tasks) roomData.tasks = [];
     if (!roomData.timeLogs) roomData.timeLogs = [];
-
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({
-        systemId: sysId,
-        isHost: asHost
-      }));
-    } catch (e) {}
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ systemId: sysId, isHost: asHost })); } catch (e) {}
 
     gateScreen.className = "gate-wrapper hidden";
     mainAppScreen.className = "";
-
     headerSystemId.textContent = sysId;
     headerRoleName.textContent = asHost ? "iPhone管理者" : myDeviceLabel;
+    adminDevicePanel.className = asHost ? "admin-device-panel" : "admin-device-panel hidden";
 
-    if (asHost) {
-      adminDevicePanel.className = "admin-device-panel";
-    } else {
-      adminDevicePanel.className = "admin-device-panel hidden";
-    }
-
-    if (roomData.clockState) {
-      applyRemoteClockSnapshot(roomData.clockState);
-    }
-
+    if (roomData.clockState) applyRemoteClockSnapshot(roomData.clockState);
     applyActorSelection(currentActor);
-    setSyncOk("安定同期中");
+    setSyncOk("Firebase同期中");
     renderAll();
     startRealtimeSync();
   }
 
   function applyActorSelection(actor) {
     currentActor = (actor === "checker") ? "checker" : "recorder";
-    try {
-      localStorage.setItem(ACTOR_ROLE_KEY, currentActor);
-    } catch (e) {}
-
+    try { localStorage.setItem(ACTOR_ROLE_KEY, currentActor); } catch (e) {}
     document.body.className = "actor-" + currentActor;
 
     var roleBtns = document.querySelectorAll(".role-btn");
     for (var i = 0; i < roleBtns.length; i++) {
-      var val = roleBtns[i].getAttribute("data-actor");
-      roleBtns[i].className = (val === currentActor) ? "role-btn active" : "role-btn";
+      roleBtns[i].className = (roleBtns[i].getAttribute("data-actor") === currentActor) ? "role-btn active" : "role-btn";
     }
 
     var isRec = (currentActor === "recorder");
-    var noteEl = document.getElementById("actorPermissionNote");
-    if (isRec) {
-      noteEl.textContent = "現在「記録者」：進捗登録・ページ更新・タイマー/ポモドーロ/ストップウォッチ記録が可能";
-    } else {
-      noteEl.textContent = "現在「チェック係」：チェック申請中・チェック中のチェック操作・前の列へ戻す操作が可能";
-    }
+    document.getElementById("actorPermissionNote").textContent = isRec
+      ? "現在「記録者」：進捗登録・ページ更新・タイマー/ポモドーロ/ストップウォッチ記録が可能"
+      : "現在「チェック係」：チェック申請中・チェック中のチェック操作・前の列へ戻す操作が可能";
 
-    levelSelect.disabled = !isRec;
-    subjectSelect.disabled = !isRec;
-    typeSelect.disabled = !isRec;
-    currentPageInput.disabled = !isRec;
-    targetPageInput.disabled = !isRec;
-
-    timerHourInput.disabled = !isRec;
-    timerMinInput.disabled = !isRec;
-    timerSecInput.disabled = !isRec;
-
-    pomoStudyHourInput.disabled = !isRec;
-    pomoStudyMinInput.disabled = !isRec;
-    pomoStudySecInput.disabled = !isRec;
-    pomoBreakHourInput.disabled = !isRec;
-    pomoBreakMinInput.disabled = !isRec;
-    pomoBreakSecInput.disabled = !isRec;
+    levelSelect.disabled = !isRec; subjectSelect.disabled = !isRec; typeSelect.disabled = !isRec;
+    currentPageInput.disabled = !isRec; targetPageInput.disabled = !isRec;
+    timerHourInput.disabled = !isRec; timerMinInput.disabled = !isRec; timerSecInput.disabled = !isRec;
+    pomoStudyHourInput.disabled = !isRec; pomoStudyMinInput.disabled = !isRec; pomoStudySecInput.disabled = !isRec;
+    pomoBreakHourInput.disabled = !isRec; pomoBreakMinInput.disabled = !isRec; pomoBreakSecInput.disabled = !isRec;
     pomoCyclesInput.disabled = !isRec;
-
-    timerTaskSelect.disabled = !isRec;
-    pomoTaskSelect.disabled = !isRec;
-    swTaskSelect.disabled = !isRec;
+    timerTaskSelect.disabled = !isRec; pomoTaskSelect.disabled = !isRec; swTaskSelect.disabled = !isRec;
 
     var recBtns = document.querySelectorAll(".recorder-only-btn");
-    for (var b = 0; b < recBtns.length; b++) {
-      recBtns[b].disabled = !isRec;
-    }
-
+    for (var b = 0; b < recBtns.length; b++) recBtns[b].disabled = !isRec;
     renderAll();
   }
 
   var roleSwitchBtns = document.querySelectorAll(".role-btn");
   for (var r = 0; r < roleSwitchBtns.length; r++) {
-    roleSwitchBtns[r].addEventListener("click", function() {
-      var nextActor = this.getAttribute("data-actor");
-      applyActorSelection(nextActor);
-    });
+    roleSwitchBtns[r].addEventListener("click", function() { applyActorSelection(this.getAttribute("data-actor")); });
   }
 
   function startRealtimeSync() {
     if (syncTimer) clearInterval(syncTimer);
     if (liveBroadcastTimer) clearInterval(liveBroadcastTimer);
-
     pullLatestAndVerify(false);
-    syncTimer = setInterval(function() {
-      pullLatestAndVerify(false);
-    }, SYNC_INTERVAL_MS);
-
-    liveBroadcastTimer = setInterval(function() {
-      broadcastLiveClockIfActive();
-    }, SYNC_INTERVAL_MS);
+    syncTimer = setInterval(function() { pullLatestAndVerify(false); }, SYNC_INTERVAL_MS);
+    liveBroadcastTimer = setInterval(function() { broadcastLiveClockIfActive(); }, SYNC_INTERVAL_MS);
   }
 
   function pullLatestAndVerify(isManual) {
     if (!currentSystemId || isSavingNow || isFetchingNow) return;
     fetchRoomData(currentSystemId, function(err, latest) {
       if (!latest) {
-        if (isManual) {
-          setSyncWarning("通信状況を確認してください");
-        }
+        if (isManual) setSyncWarning("通信状況を確認してください");
         return;
       }
-
       if (!isHostAdmin && !isDeviceApproved(latest, myDeviceId)) {
         clearInterval(syncTimer);
         if (liveBroadcastTimer) clearInterval(liveBroadcastTimer);
@@ -1730,21 +1189,13 @@
         location.reload();
         return;
       }
-
       if (isNewerRoom(latest, roomData)) {
         roomData = latest;
         saveLocalRoomCache(currentSystemId, roomData);
       }
-
-      if (roomData.clockState) {
-        applyRemoteClockSnapshot(roomData.clockState);
-      }
-
-      if (err) {
-        setSyncWarning("通信状況を確認してください（キャッシュ表示）");
-      } else {
-        setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
-      }
+      if (roomData.clockState) applyRemoteClockSnapshot(roomData.clockState);
+      if (err) setSyncWarning("通信状況を確認してください（キャッシュ表示）");
+      else setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
       renderAll();
     });
   }
@@ -1753,865 +1204,396 @@
     if (!currentSystemId) return;
     renderAll();
     saveRoomData(currentSystemId, roomData, function(err) {
-      if (!err) {
-        setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
-      } else {
-        setSyncWarning("通信状況を確認してください（ローカル保存済）");
-      }
+      if (!err) setSyncOk("同期済 (" + formatDateTime().slice(-5) + ")");
+      else setSyncWarning("通信状況を確認してください（ローカル保存済）");
     });
   }
 
-  function requireRecorder() {
-    if (currentActor !== "recorder") {
-      alert("この操作は「記録者」選択時のみ実行できます。");
-      return false;
-    }
-    return true;
-  }
-
-  function requireChecker() {
-    if (currentActor !== "checker") {
-      alert("チェック操作は「チェック係」選択時のみ実行できます。");
-      return false;
-    }
-    return true;
-  }
+  function requireRecorder() { if (currentActor !== "recorder") { alert("この操作は「記録者」選択時のみ実行できます。"); return false; } return true; }
+  function requireChecker() { if (currentActor !== "checker") { alert("チェック操作は「チェック係」選択時のみ実行できます。"); return false; } return true; }
 
   function applyTimerInput() {
     if (timerRunning) return;
     var totalSec = normalizeHMSInputs(timerHourInput, timerMinInput, timerSecInput);
-    if (totalSec <= 0) {
-      totalSec = 60;
-      timerMinInput.value = 1;
-    }
-    timerInitialSec = totalSec;
-    timerRemainingSec = totalSec;
-    timerDisplay.textContent = formatHHMMSS(timerRemainingSec);
+    if (totalSec <= 0) { totalSec = 60; timerMinInput.value = 1; }
+    timerInitialSec = totalSec; timerRemainingSec = totalSec; timerDisplay.textContent = formatHHMMSS(timerRemainingSec);
   }
-
   function tickTimer() {
     if (!timerRunning) return;
     var nowMs = new Date().getTime();
     var elapsed = Math.max(1, Math.floor((nowMs - timerLastTickMs) / 1000));
-    timerLastTickMs = timerLastTickMs + elapsed * 1000;
+    timerLastTickMs += elapsed * 1000;
     timerRemainingSec = Math.max(0, timerRemainingSec - elapsed);
     timerDisplay.textContent = formatHHMMSS(timerRemainingSec);
-
     if (timerRemainingSec <= 0) {
-      clearInterval(timerInterval);
-      timerRunning = false;
-      timerRemainingSec = 0;
-      timerDisplay.textContent = formatHHMMSS(0);
+      clearInterval(timerInterval); timerRunning = false; timerRemainingSec = 0; timerDisplay.textContent = formatHHMMSS(0);
       pushRoomUpdate();
       alert("タイマー時間が終了しました！「経過を記録」から学習時間を記録できます。");
     }
   }
-
-  document.getElementById("timerApplyInputBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    applyTimerInput();
-    pushRoomUpdate();
-  });
-  timerHourInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    applyTimerInput();
-    pushRoomUpdate();
-  });
-  timerMinInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    applyTimerInput();
-    pushRoomUpdate();
-  });
-  timerSecInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    applyTimerInput();
-    pushRoomUpdate();
-  });
-
+  document.getElementById("timerApplyInputBtn").addEventListener("click", function() { if (!requireRecorder()) return; applyTimerInput(); pushRoomUpdate(); });
+  timerHourInput.addEventListener("change", function() { if (!requireRecorder()) return; applyTimerInput(); pushRoomUpdate(); });
+  timerMinInput.addEventListener("change", function() { if (!requireRecorder()) return; applyTimerInput(); pushRoomUpdate(); });
+  timerSecInput.addEventListener("change", function() { if (!requireRecorder()) return; applyTimerInput(); pushRoomUpdate(); });
   document.getElementById("timerStartBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    if (timerRunning) return;
-    if (timerRemainingSec <= 0) {
-      applyTimerInput();
-    }
-    timerRunning = true;
-    timerLastTickMs = new Date().getTime();
-    pushRoomUpdate();
+    if (!requireRecorder() || timerRunning) return;
+    if (timerRemainingSec <= 0) applyTimerInput();
+    timerRunning = true; timerLastTickMs = new Date().getTime(); pushRoomUpdate();
     timerInterval = setInterval(tickTimer, 500);
   });
-
   document.getElementById("timerPauseBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    tickTimer();
-    if (timerInterval) clearInterval(timerInterval);
-    timerRunning = false;
-    pushRoomUpdate();
+    if (!requireRecorder()) return; tickTimer(); if (timerInterval) clearInterval(timerInterval); timerRunning = false; pushRoomUpdate();
   });
-
   document.getElementById("timerResetBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    if (timerInterval) clearInterval(timerInterval);
-    timerRunning = false;
-    applyTimerInput();
-    pushRoomUpdate();
+    if (!requireRecorder()) return; if (timerInterval) clearInterval(timerInterval); timerRunning = false; applyTimerInput(); pushRoomUpdate();
   });
 
   function getPomoStudySeconds() {
     var sec = normalizeHMSInputs(pomoStudyHourInput, pomoStudyMinInput, pomoStudySecInput);
-    if (sec <= 0) {
-      sec = 60;
-      pomoStudyMinInput.value = 1;
-    }
-    pomoStudySecConfig = sec;
-    return sec;
+    if (sec <= 0) { sec = 60; pomoStudyMinInput.value = 1; }
+    pomoStudySecConfig = sec; return sec;
   }
-
   function getPomoBreakSeconds() {
     var sec = normalizeHMSInputs(pomoBreakHourInput, pomoBreakMinInput, pomoBreakSecInput);
-    if (sec <= 0) {
-      sec = 60;
-      pomoBreakMinInput.value = 1;
-    }
-    pomoBreakSecConfig = sec;
-    return sec;
+    if (sec <= 0) { sec = 60; pomoBreakMinInput.value = 1; }
+    pomoBreakSecConfig = sec; return sec;
   }
-
   function updatePomoUI() {
     pomoDisplay.textContent = formatHHMMSS(pomoRemainingSec);
-    var phaseText = (pomoPhase === "study") ? "勉強フェーズ" : "休憩フェーズ";
-    var statusText = pomoRunning ? "実行中" : "待機中";
-    pomoPhaseBadge.textContent = statusText + "（" + pomoCurrentCycle + " / " + pomoTotalCycles + " 回・" + phaseText + "）";
+    pomoPhaseBadge.textContent = (pomoRunning ? "実行中" : "待機中") + "（" + pomoCurrentCycle + " / " + pomoTotalCycles + " 回・" + (pomoPhase === "study" ? "勉強フェーズ" : "休憩フェーズ") + "）";
   }
-
   function resetPomoFromInputs() {
     if (pomoInterval) clearInterval(pomoInterval);
     pomoRunning = false;
-    var studySec = getPomoStudySeconds();
-    getPomoBreakSeconds();
-    var cycles = parseInt(pomoCyclesInput.value, 10);
-    if (isNaN(cycles) || cycles < 1) cycles = 1;
+    var studySec = getPomoStudySeconds(); getPomoBreakSeconds();
+    var cycles = parseInt(pomoCyclesInput.value, 10) || 1;
     pomoCyclesInput.value = cycles;
-
-    pomoCurrentCycle = 1;
-    pomoTotalCycles = cycles;
-    pomoPhase = "study";
-    pomoRemainingSec = studySec;
-    pomoUnrecordedStudySec = 0;
+    pomoCurrentCycle = 1; pomoTotalCycles = cycles; pomoPhase = "study"; pomoRemainingSec = studySec; pomoUnrecordedStudySec = 0;
     updatePomoUI();
   }
-
-  pomoStudyHourInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    if (!pomoRunning) { resetPomoFromInputs(); pushRoomUpdate(); }
-  });
-  pomoStudyMinInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    if (!pomoRunning) { resetPomoFromInputs(); pushRoomUpdate(); }
-  });
-  pomoStudySecInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    if (!pomoRunning) { resetPomoFromInputs(); pushRoomUpdate(); }
-  });
-  pomoBreakHourInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    getPomoBreakSeconds();
-    pushRoomUpdate();
-  });
-  pomoBreakMinInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    getPomoBreakSeconds();
-    pushRoomUpdate();
-  });
-  pomoBreakSecInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    getPomoBreakSeconds();
-    pushRoomUpdate();
-  });
-  pomoCyclesInput.addEventListener("change", function() {
-    if (!requireRecorder()) return;
-    if (!pomoRunning) { resetPomoFromInputs(); pushRoomUpdate(); }
-  });
+  pomoStudyHourInput.addEventListener("change", function() { if (requireRecorder() && !pomoRunning) { resetPomoFromInputs(); pushRoomUpdate(); } });
+  pomoStudyMinInput.addEventListener("change", function() { if (requireRecorder() && !pomoRunning) { resetPomoFromInputs(); pushRoomUpdate(); } });
+  pomoStudySecInput.addEventListener("change", function() { if (requireRecorder() && !pomoRunning) { resetPomoFromInputs(); pushRoomUpdate(); } });
+  pomoBreakHourInput.addEventListener("change", function() { if (requireRecorder()) { getPomoBreakSeconds(); pushRoomUpdate(); } });
+  pomoBreakMinInput.addEventListener("change", function() { if (requireRecorder()) { getPomoBreakSeconds(); pushRoomUpdate(); } });
+  pomoBreakSecInput.addEventListener("change", function() { if (requireRecorder()) { getPomoBreakSeconds(); pushRoomUpdate(); } });
+  pomoCyclesInput.addEventListener("change", function() { if (requireRecorder() && !pomoRunning) { resetPomoFromInputs(); pushRoomUpdate(); } });
 
   function autoCommitPomoStudy(cycleNumber, totalCycles) {
     if (pomoUnrecordedStudySec <= 0) return;
-    var secToSave = pomoUnrecordedStudySec;
-    pomoUnrecordedStudySec = 0;
-    var note = "自動記録 " + cycleNumber + "/" + totalCycles + "回目";
-    recordStudyDuration("ポモドーロ", secToSave, pomoTaskSelect.value, note);
+    var secToSave = pomoUnrecordedStudySec; pomoUnrecordedStudySec = 0;
+    recordStudyDuration("ポモドーロ", secToSave, pomoTaskSelect.value, "自動記録 " + cycleNumber + "/" + totalCycles + "回目");
   }
-
   function tickPomo() {
     if (!pomoRunning) return;
     var nowMs = new Date().getTime();
     var elapsed = Math.max(1, Math.floor((nowMs - pomoLastTickMs) / 1000));
-    pomoLastTickMs = pomoLastTickMs + elapsed * 1000;
-
+    pomoLastTickMs += elapsed * 1000;
     var actualStep = Math.min(elapsed, pomoRemainingSec);
     pomoRemainingSec -= actualStep;
-    if (pomoPhase === "study") {
-      pomoUnrecordedStudySec += actualStep;
-    }
+    if (pomoPhase === "study") pomoUnrecordedStudySec += actualStep;
 
     if (pomoRemainingSec <= 0) {
       if (pomoPhase === "study") {
         autoCommitPomoStudy(pomoCurrentCycle, pomoTotalCycles);
-        pomoPhase = "break";
-        pomoRemainingSec = pomoBreakSecConfig;
-        updatePomoUI();
-        pushRoomUpdate();
+        pomoPhase = "break"; pomoRemainingSec = pomoBreakSecConfig; updatePomoUI(); pushRoomUpdate();
         alert("【" + pomoCurrentCycle + "回目】勉強時間が終了し、学習記録へ自動保存しました。休憩（" + formatDurationText(pomoBreakSecConfig) + "）に入ります。");
         return;
+      } else if (pomoCurrentCycle < pomoTotalCycles) {
+        pomoCurrentCycle += 1; pomoPhase = "study"; pomoRemainingSec = pomoStudySecConfig; updatePomoUI(); pushRoomUpdate();
+        alert("休憩が終了しました。【" + pomoCurrentCycle + " / " + pomoTotalCycles + "回目】の勉強を開始します。");
+        return;
       } else {
-        if (pomoCurrentCycle < pomoTotalCycles) {
-          pomoCurrentCycle += 1;
-          pomoPhase = "study";
-          pomoRemainingSec = pomoStudySecConfig;
-          updatePomoUI();
-          pushRoomUpdate();
-          alert("休憩が終了しました。【" + pomoCurrentCycle + " / " + pomoTotalCycles + "回目】の勉強を開始します。");
-          return;
-        } else {
-          clearInterval(pomoInterval);
-          pomoRunning = false;
-          pomoRemainingSec = 0;
-          updatePomoUI();
-          pushRoomUpdate();
-          alert("ポモドーロ全サイクル（" + pomoTotalCycles + "回）が完了しました！");
-          return;
-        }
+        clearInterval(pomoInterval); pomoRunning = false; pomoRemainingSec = 0; updatePomoUI(); pushRoomUpdate();
+        alert("ポモドーロ全サイクル（" + pomoTotalCycles + "回）が完了しました！");
+        return;
       }
     }
     updatePomoUI();
   }
-
   document.getElementById("pomoStartBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    if (pomoRunning) return;
-
-    var studySec = getPomoStudySeconds();
-    getPomoBreakSeconds();
+    if (!requireRecorder() || pomoRunning) return;
+    var studySec = getPomoStudySeconds(); getPomoBreakSeconds();
     pomoTotalCycles = parseInt(pomoCyclesInput.value, 10) || 1;
-    if (pomoRemainingSec <= 0) {
-      pomoCurrentCycle = 1;
-      pomoPhase = "study";
-      pomoRemainingSec = studySec;
-      pomoUnrecordedStudySec = 0;
-    }
-
-    pomoRunning = true;
-    pomoLastTickMs = new Date().getTime();
-    updatePomoUI();
-    pushRoomUpdate();
+    if (pomoRemainingSec <= 0) { pomoCurrentCycle = 1; pomoPhase = "study"; pomoRemainingSec = studySec; pomoUnrecordedStudySec = 0; }
+    pomoRunning = true; pomoLastTickMs = new Date().getTime(); updatePomoUI(); pushRoomUpdate();
     pomoInterval = setInterval(tickPomo, 500);
   });
-
   document.getElementById("pomoPauseBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    tickPomo();
-    if (pomoInterval) clearInterval(pomoInterval);
-    pomoRunning = false;
-    updatePomoUI();
-    pushRoomUpdate();
+    if (!requireRecorder()) return; tickPomo(); if (pomoInterval) clearInterval(pomoInterval); pomoRunning = false; updatePomoUI(); pushRoomUpdate();
   });
-
   document.getElementById("pomoResetBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    resetPomoFromInputs();
-    pushRoomUpdate();
+    if (!requireRecorder()) return; resetPomoFromInputs(); pushRoomUpdate();
   });
 
-  function updateSwDisplay() {
-    swDisplay.textContent = formatHHMMSS(swElapsedSec);
-  }
-
+  function updateSwDisplay() { swDisplay.textContent = formatHHMMSS(swElapsedSec); }
   function tickSw() {
     if (!swRunning) return;
     var nowMs = new Date().getTime();
     var elapsed = Math.max(1, Math.floor((nowMs - swLastTickMs) / 1000));
-    swLastTickMs = swLastTickMs + elapsed * 1000;
-    swElapsedSec += elapsed;
-    updateSwDisplay();
+    swLastTickMs += elapsed * 1000; swElapsedSec += elapsed; updateSwDisplay();
   }
-
   document.getElementById("swStartBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    if (swRunning) return;
-    swRunning = true;
-    swLastTickMs = new Date().getTime();
-    pushRoomUpdate();
-    swInterval = setInterval(tickSw, 500);
+    if (!requireRecorder() || swRunning) return; swRunning = true; swLastTickMs = new Date().getTime(); pushRoomUpdate(); swInterval = setInterval(tickSw, 500);
   });
-
   document.getElementById("swStopBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    tickSw();
-    if (swInterval) clearInterval(swInterval);
-    swRunning = false;
-    pushRoomUpdate();
+    if (!requireRecorder()) return; tickSw(); if (swInterval) clearInterval(swInterval); swRunning = false; pushRoomUpdate();
   });
-
   document.getElementById("swLapBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    if (swElapsedSec <= 0) return;
+    if (!requireRecorder() || swElapsedSec <= 0) return;
     swLaps.unshift("ラップ " + (swLaps.length + 1) + ": " + formatHHMMSS(swElapsedSec) + " (" + formatDateTime().slice(-5) + ")");
-    renderSwLaps();
-    pushRoomUpdate();
+    renderSwLaps(); pushRoomUpdate();
   });
-
   document.getElementById("swResetBtn").addEventListener("click", function() {
-    if (!requireRecorder()) return;
-    if (swInterval) clearInterval(swInterval);
-    swRunning = false;
-    swElapsedSec = 0;
-    swLaps = [];
-    updateSwDisplay();
-    renderSwLaps();
-    pushRoomUpdate();
+    if (!requireRecorder()) return; if (swInterval) clearInterval(swInterval); swRunning = false; swElapsedSec = 0; swLaps = []; updateSwDisplay(); renderSwLaps(); pushRoomUpdate();
   });
-
-  function renderSwLaps() {
-    if (swLaps.length === 0) {
-      swLapList.textContent = "ラップ履歴: なし";
-      return;
-    }
-    swLapList.innerHTML = swLaps.join("<br>");
-  }
+  function renderSwLaps() { swLapList.innerHTML = swLaps.length === 0 ? "ラップ履歴: なし" : swLaps.join("<br>"); }
 
   function recordStudyDuration(modeLabel, seconds, selectedTaskId, extraNote) {
     if (!requireRecorder()) return;
-    if (seconds <= 0) {
-      alert("記録する計測時間が0秒です。計測を進めてから記録してください。");
-      return;
-    }
-
-    var nowMs = new Date().getTime();
-    var nowStr = formatDateTime(nowMs);
-    var targetLabel = "一般学習";
-
+    if (seconds <= 0) { alert("記録する計測時間が0秒です。計測を進めてから記録してください。"); return; }
+    var nowMs = new Date().getTime(), nowStr = formatDateTime(nowMs), targetLabel = "一般学習";
     var tasks = roomData.tasks || [];
     if (selectedTaskId && selectedTaskId !== "GENERAL") {
       for (var i = 0; i < tasks.length; i++) {
         if (tasks[i].id === selectedTaskId) {
           tasks[i].studySeconds = (tasks[i].studySeconds || 0) + seconds;
-          tasks[i].updatedAt = nowStr;
-          tasks[i].updatedTs = nowMs;
+          tasks[i].updatedAt = nowStr; tasks[i].updatedTs = nowMs;
           targetLabel = tasks[i].subject + "（" + tasks[i].type + "）";
           break;
         }
       }
     }
-
-    var displayMode = extraNote ? (modeLabel + "・" + extraNote) : modeLabel;
-
     roomData.timeLogs = roomData.timeLogs || [];
     roomData.timeLogs.unshift({
       id: "log_" + nowMs + "_" + Math.floor(Math.random() * 1000),
-      mode: displayMode,
-      seconds: seconds,
-      durationText: formatDurationText(seconds),
-      targetLabel: targetLabel,
-      recordedAt: nowStr,
-      recordedBy: myDeviceLabel
+      mode: extraNote ? (modeLabel + "・" + extraNote) : modeLabel,
+      seconds: seconds, durationText: formatDurationText(seconds),
+      targetLabel: targetLabel, recordedAt: nowStr, recordedBy: myDeviceLabel
     });
-
     pushRoomUpdate();
   }
-
   document.getElementById("recordTimerBtn").addEventListener("click", function() {
     var elapsed = Math.max(0, timerInitialSec - timerRemainingSec);
-    if (elapsed === 0 && timerInitialSec > 0 && timerRemainingSec === 0) {
-      elapsed = timerInitialSec;
-    }
+    if (elapsed === 0 && timerInitialSec > 0 && timerRemainingSec === 0) elapsed = timerInitialSec;
     recordStudyDuration("タイマー", elapsed, timerTaskSelect.value, "");
   });
-
   document.getElementById("recordPomoBtn").addEventListener("click", function() {
-    if (pomoUnrecordedStudySec <= 0) {
-      alert("未記録のポモドーロ勉強時間が0秒です（完了したセットは自動記録済みです）。");
-      return;
-    }
-    var secToSave = pomoUnrecordedStudySec;
-    pomoUnrecordedStudySec = 0;
-    var cycleInfo = "手動記録 " + pomoCurrentCycle + "/" + pomoTotalCycles + "回目";
-    recordStudyDuration("ポモドーロ", secToSave, pomoTaskSelect.value, cycleInfo);
+    if (pomoUnrecordedStudySec <= 0) { alert("未記録のポモドーロ勉強時間が0秒です（完了したセットは自動記録済みです）。"); return; }
+    var secToSave = pomoUnrecordedStudySec; pomoUnrecordedStudySec = 0;
+    recordStudyDuration("ポモドーロ", secToSave, pomoTaskSelect.value, "手動記録 " + pomoCurrentCycle + "/" + pomoTotalCycles + "回目");
   });
-
   document.getElementById("recordSwBtn").addEventListener("click", function() {
     recordStudyDuration("ストップウォッチ", swElapsedSec, swTaskSelect.value, "");
   });
 
   window.deleteTimeLog = function(logId) {
-    if (!requireRecorder()) return;
-    if (!confirm("この時間記録を削除しますか？")) return;
-    var logs = roomData.timeLogs || [];
-    var nextLogs = [];
-    for (var i = 0; i < logs.length; i++) {
-      if (logs[i].id !== logId) {
-        nextLogs.push(logs[i]);
-      }
-    }
-    roomData.timeLogs = nextLogs;
+    if (!requireRecorder() || !confirm("この時間記録を削除しますか？")) return;
+    roomData.timeLogs = (roomData.timeLogs || []).filter(function(l) { return l.id !== logId; });
     pushRoomUpdate();
   };
 
   function populateTaskSelectors() {
-    var prevTimerVal = timerTaskSelect.value;
-    var prevPomoVal = pomoTaskSelect.value;
-    var prevSwVal = swTaskSelect.value;
+    var pt = timerTaskSelect.value, pp = pomoTaskSelect.value, ps = swTaskSelect.value;
     var tasks = roomData.tasks || [];
-
-    var optionsHtml = '<option value="GENERAL">一般学習（特定の教科指定なし）</option>';
+    var html = '<option value="GENERAL">一般学習（特定の教科指定なし）</option>';
     for (var i = 0; i < tasks.length; i++) {
       var t = tasks[i];
-      var label = "[" + t.level + "] " + t.subject + " - " + t.type + " (" + t.currentPage + "/" + t.targetPage + "P)";
-      optionsHtml += '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(label) + '</option>';
+      html += '<option value="' + escapeHtml(t.id) + '">' + escapeHtml("[" + t.level + "] " + t.subject + " - " + t.type + " (" + t.currentPage + "/" + t.targetPage + "P)") + '</option>';
     }
-
-    timerTaskSelect.innerHTML = optionsHtml;
-    pomoTaskSelect.innerHTML = optionsHtml;
-    swTaskSelect.innerHTML = optionsHtml;
-
-    if (prevTimerVal) timerTaskSelect.value = prevTimerVal;
-    if (prevPomoVal) pomoTaskSelect.value = prevPomoVal;
-    if (prevSwVal) swTaskSelect.value = prevSwVal;
+    timerTaskSelect.innerHTML = html; pomoTaskSelect.innerHTML = html; swTaskSelect.innerHTML = html;
+    if (pt) timerTaskSelect.value = pt; if (pp) pomoTaskSelect.value = pp; if (ps) swTaskSelect.value = ps;
   }
 
   function renderTimeLogs() {
     var logs = roomData.timeLogs || [];
-    if (logs.length === 0) {
-      timeLogList.innerHTML = '<div class="empty-msg">時間記録はまだありません</div>';
-      return;
-    }
-
-    var disabledAttr = (currentActor !== "recorder") ? "disabled" : "";
-    var html = "";
+    if (logs.length === 0) { timeLogList.innerHTML = '<div class="empty-msg">時間記録はまだありません</div>'; return; }
+    var d = (currentActor !== "recorder") ? "disabled" : "", html = "";
     for (var i = 0; i < logs.length; i++) {
       var l = logs[i];
-      html += '<div class="time-log-item">';
-      html += '  <div>';
-      html += '    <div class="time-log-main">[' + escapeHtml(l.mode) + '] +' + escapeHtml(l.durationText) + '</div>';
-      html += '    <div style="font-size:0.78rem; color:#e2e8f0;">対象: ' + escapeHtml(l.targetLabel) + '</div>';
-      html += '    <div class="time-log-sub">' + escapeHtml(l.recordedAt) + ' / ' + escapeHtml(l.recordedBy || "") + '</div>';
-      html += '  </div>';
-      html += '  <button type="button" class="btn-delete-mini" ' + disabledAttr + ' title="削除" onclick="deleteTimeLog(\'' + escapeHtml(l.id) + '\')">✕</button>';
-      html += '</div>';
+      html += '<div class="time-log-item"><div><div class="time-log-main">[' + escapeHtml(l.mode) + '] +' + escapeHtml(l.durationText) + '</div><div style="font-size:0.78rem; color:#e2e8f0;">対象: ' + escapeHtml(l.targetLabel) + '</div><div class="time-log-sub">' + escapeHtml(l.recordedAt) + ' / ' + escapeHtml(l.recordedBy || "") + '</div></div><button type="button" class="btn-delete-mini" ' + d + ' onclick="deleteTimeLog(\'' + escapeHtml(l.id) + '\')">✕</button></div>';
     }
     timeLogList.innerHTML = html;
   }
 
   window.approveDevice = function(devId) {
     if (!isHostAdmin) return;
-    var pending = roomData.pendingDevices || [];
-    var targetObj = null;
-    var nextPending = [];
-
-    for (var i = 0; i < pending.length; i++) {
-      if (pending[i].id === devId) {
-        targetObj = pending[i];
-      } else {
-        nextPending.push(pending[i]);
-      }
-    }
-    roomData.pendingDevices = nextPending;
-
-    if (targetObj) {
+    var pending = roomData.pendingDevices || [], target = null, next = [];
+    for (var i = 0; i < pending.length; i++) { if (pending[i].id === devId) target = pending[i]; else next.push(pending[i]); }
+    roomData.pendingDevices = next;
+    if (target) {
       roomData.approvedDevices = roomData.approvedDevices || [];
-      roomData.approvedDevices.push({
-        id: targetObj.id,
-        label: targetObj.label,
-        approvedAt: formatDateTime()
-      });
+      roomData.approvedDevices.push({ id: target.id, label: target.label, approvedAt: formatDateTime() });
     }
     pushRoomUpdate();
   };
-
   window.rejectPendingDevice = function(devId) {
     if (!isHostAdmin) return;
-    var pending = roomData.pendingDevices || [];
-    var nextPending = [];
-    for (var i = 0; i < pending.length; i++) {
-      if (pending[i].id !== devId) {
-        nextPending.push(pending[i]);
-      }
-    }
-    roomData.pendingDevices = nextPending;
+    roomData.pendingDevices = (roomData.pendingDevices || []).filter(function(p) { return p.id !== devId; });
     pushRoomUpdate();
   };
-
   window.revokeApprovedDevice = function(devId) {
     if (!isHostAdmin) return;
-    if (devId === myDeviceId) {
-      alert("管理者自身のデバイスは解除できません。");
-      return;
-    }
+    if (devId === myDeviceId) { alert("管理者自身のデバイスは解除できません。"); return; }
     if (!confirm("デバイス「" + devId + "」の閲覧許可を取り消しますか？")) return;
-
-    var approved = roomData.approvedDevices || [];
-    var nextApproved = [];
-    for (var i = 0; i < approved.length; i++) {
-      if (approved[i].id !== devId) {
-        nextApproved.push(approved[i]);
-      }
-    }
-    roomData.approvedDevices = nextApproved;
+    roomData.approvedDevices = (roomData.approvedDevices || []).filter(function(a) { return a.id !== devId; });
     pushRoomUpdate();
   };
 
   function renderDeviceAdminPanel() {
     if (!isHostAdmin) return;
-    var pending = roomData.pendingDevices || [];
-    var approved = roomData.approvedDevices || [];
-    var html = "";
-
+    var pending = roomData.pendingDevices || [], approved = roomData.approvedDevices || [], html = "";
     for (var i = 0; i < pending.length; i++) {
       var p = pending[i];
-      html += '<div class="device-chip pending">';
-      html += '  <div>';
-      html += '    <div style="color:#fbbf24; font-weight:bold;">【申請中】' + escapeHtml(p.label) + '</div>';
-      html += '    <div style="font-family:monospace; font-size:0.78rem;">' + escapeHtml(p.id) + '</div>';
-      html += '  </div>';
-      html += '  <button type="button" class="btn btn-success" style="padding:4px 8px; font-size:0.78rem;" onclick="approveDevice(\'' + escapeHtml(p.id) + '\')">許可する</button>';
-      html += '  <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:0.78rem;" onclick="rejectPendingDevice(\'' + escapeHtml(p.id) + '\')">拒否</button>';
-      html += '</div>';
+      html += '<div class="device-chip pending"><div><div style="color:#fbbf24; font-weight:bold;">【申請中】' + escapeHtml(p.label) + '</div><div style="font-family:monospace; font-size:0.78rem;">' + escapeHtml(p.id) + '</div></div><button type="button" class="btn btn-success" style="padding:4px 8px; font-size:0.78rem;" onclick="approveDevice(\'' + escapeHtml(p.id) + '\')">許可する</button><button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:0.78rem;" onclick="rejectPendingDevice(\'' + escapeHtml(p.id) + '\')">拒否</button></div>';
     }
-
     for (var j = 0; j < approved.length; j++) {
       var a = approved[j];
-      var isSelf = (a.id === myDeviceId);
-      html += '<div class="device-chip approved">';
-      html += '  <div>';
-      html += '    <div style="color:#4ade80; font-weight:bold;">✓ 許可済: ' + escapeHtml(a.label) + '</div>';
-      html += '    <div style="font-family:monospace; font-size:0.78rem;">' + escapeHtml(a.id) + '</div>';
-      html += '  </div>';
-      if (!isSelf) {
-        html += '  <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="revokeApprovedDevice(\'' + escapeHtml(a.id) + '\')">許可取消</button>';
-      }
-      html += '</div>';
+      html += '<div class="device-chip approved"><div><div style="color:#4ade80; font-weight:bold;">✓ 許可済: ' + escapeHtml(a.label) + '</div><div style="font-family:monospace; font-size:0.78rem;">' + escapeHtml(a.id) + '</div></div>' + (a.id !== myDeviceId ? '<button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="revokeApprovedDevice(\'' + escapeHtml(a.id) + '\')">許可取消</button>' : '') + '</div>';
     }
-
-    if (!html) {
-      html = '<div style="font-size:0.82rem; color:#94a3b8;">現在登録されているデバイスはありません</div>';
-    }
-    deviceListContainer.innerHTML = html;
+    deviceListContainer.innerHTML = html || '<div style="font-size:0.82rem; color:#94a3b8;">現在登録されているデバイスはありません</div>';
   }
 
   function populateSubjects() {
-    var level = levelSelect.value;
-    subjectSelect.innerHTML = "";
-
+    var level = levelSelect.value; subjectSelect.innerHTML = "";
     if (level === "小・中") {
       for (var i = 0; i < SUBJECTS_ES_JHS.length; i++) {
-        var opt = document.createElement("option");
-        opt.value = SUBJECTS_ES_JHS[i];
-        opt.textContent = SUBJECTS_ES_JHS[i];
-        subjectSelect.appendChild(opt);
+        var o = document.createElement("option"); o.value = SUBJECTS_ES_JHS[i]; o.textContent = SUBJECTS_ES_JHS[i]; subjectSelect.appendChild(o);
       }
     } else {
       for (var g = 0; g < SUBJECTS_HS.length; g++) {
-        var groupObj = SUBJECTS_HS[g];
-        var optgroup = document.createElement("optgroup");
-        optgroup.label = groupObj.group;
-        for (var j = 0; j < groupObj.items.length; j++) {
-          var subOpt = document.createElement("option");
-          subOpt.value = groupObj.items[j];
-          subOpt.textContent = groupObj.items[j];
-          optgroup.appendChild(subOpt);
+        var og = document.createElement("optgroup"); og.label = SUBJECTS_HS[g].group;
+        for (var j = 0; j < SUBJECTS_HS[g].items.length; j++) {
+          var so = document.createElement("option"); so.value = SUBJECTS_HS[g].items[j]; so.textContent = SUBJECTS_HS[g].items[j]; og.appendChild(so);
         }
-        subjectSelect.appendChild(optgroup);
+        subjectSelect.appendChild(og);
       }
     }
   }
 
   addForm.addEventListener("submit", function(e) {
-    e.preventDefault();
-    if (!requireRecorder()) return;
-
-    var level = levelSelect.value;
-    var subject = subjectSelect.value;
-    var type = typeSelect.value;
-    var current = parseInt(currentPageInput.value, 10) || 0;
-    var target = parseInt(targetPageInput.value, 10) || 1;
-
-    if (target < 1) target = 1;
-    if (current < 0) current = 0;
-
-    var nowMs = new Date().getTime();
-    var nowStr = formatDateTime(nowMs);
-    var initialStatus = current >= target ? "requested" : "progress";
-
-    var newTask = {
-      id: "t_" + nowMs + "_" + Math.floor(Math.random() * 1000),
-      level: level,
-      subject: subject,
-      type: type,
-      currentPage: current,
-      targetPage: target,
-      studySeconds: 0,
-      status: initialStatus,
-      createdAt: nowStr,
-      updatedAt: nowStr,
-      updatedTs: nowMs,
-      completedAt: initialStatus === "done" ? nowStr : "",
-      completedTs: initialStatus === "done" ? nowMs : 0
-    };
-
+    e.preventDefault(); if (!requireRecorder()) return;
+    var current = Math.max(0, parseInt(currentPageInput.value, 10) || 0);
+    var target = Math.max(1, parseInt(targetPageInput.value, 10) || 1);
+    var nowMs = new Date().getTime(), nowStr = formatDateTime(nowMs);
     roomData.tasks = roomData.tasks || [];
-    roomData.tasks.unshift(newTask);
-    currentPageInput.value = 0;
-    pushRoomUpdate();
+    roomData.tasks.unshift({
+      id: "t_" + nowMs + "_" + Math.floor(Math.random() * 1000),
+      level: levelSelect.value, subject: subjectSelect.value, type: typeSelect.value,
+      currentPage: current, targetPage: target, studySeconds: 0,
+      status: current >= target ? "requested" : "progress",
+      createdAt: nowStr, updatedAt: nowStr, updatedTs: nowMs, completedAt: "", completedTs: 0
+    });
+    currentPageInput.value = 0; pushRoomUpdate();
   });
 
   window.updatePage = function(id, delta) {
     if (!requireRecorder()) return;
-    var nowMs = new Date().getTime();
-    var nowStr = formatDateTime(nowMs);
-    var tasks = roomData.tasks || [];
-
+    var nowMs = new Date().getTime(), nowStr = formatDateTime(nowMs), tasks = roomData.tasks || [];
     for (var i = 0; i < tasks.length; i++) {
       if (tasks[i].id === id) {
-        var nextVal = tasks[i].currentPage + delta;
-        if (nextVal < 0) nextVal = 0;
-        tasks[i].currentPage = nextVal;
-        tasks[i].updatedAt = nowStr;
-        tasks[i].updatedTs = nowMs;
-
-        if (tasks[i].status === "progress" && tasks[i].currentPage >= tasks[i].targetPage) {
-          tasks[i].status = "requested";
-        }
+        tasks[i].currentPage = Math.max(0, tasks[i].currentPage + delta);
+        tasks[i].updatedAt = nowStr; tasks[i].updatedTs = nowMs;
+        if (tasks[i].status === "progress" && tasks[i].currentPage >= tasks[i].targetPage) tasks[i].status = "requested";
         break;
       }
     }
     pushRoomUpdate();
   };
-
   window.setExactPage = function(id) {
     if (!requireRecorder()) return;
-    var nowMs = new Date().getTime();
-    var nowStr = formatDateTime(nowMs);
-    var tasks = roomData.tasks || [];
-
+    var nowMs = new Date().getTime(), nowStr = formatDateTime(nowMs), tasks = roomData.tasks || [];
     for (var i = 0; i < tasks.length; i++) {
       if (tasks[i].id === id) {
-        var input = prompt("現在のページ数を入力してください（確認ページ: " + tasks[i].targetPage + "P）", tasks[i].currentPage);
-        if (input === null) return;
-        var num = parseInt(input, 10);
-        if (isNaN(num) || num < 0) return;
-        tasks[i].currentPage = num;
-        tasks[i].updatedAt = nowStr;
-        tasks[i].updatedTs = nowMs;
-        if (tasks[i].status === "progress" && tasks[i].currentPage >= tasks[i].targetPage) {
-          tasks[i].status = "requested";
-        }
+        var inp = prompt("現在のページ数を入力してください（確認ページ: " + tasks[i].targetPage + "P）", tasks[i].currentPage);
+        if (inp === null) return;
+        var num = parseInt(inp, 10); if (isNaN(num) || num < 0) return;
+        tasks[i].currentPage = num; tasks[i].updatedAt = nowStr; tasks[i].updatedTs = nowMs;
+        if (tasks[i].status === "progress" && tasks[i].currentPage >= tasks[i].targetPage) tasks[i].status = "requested";
         break;
       }
     }
     pushRoomUpdate();
   };
-
   window.advanceCheckStatus = function(id) {
     if (!requireChecker()) return;
-    var nowMs = new Date().getTime();
-    var nowStr = formatDateTime(nowMs);
-    var tasks = roomData.tasks || [];
-
+    var nowMs = new Date().getTime(), nowStr = formatDateTime(nowMs), tasks = roomData.tasks || [];
     for (var i = 0; i < tasks.length; i++) {
       if (tasks[i].id === id) {
-        if (tasks[i].status === "requested") {
-          tasks[i].status = "checking";
-          tasks[i].updatedAt = nowStr;
-          tasks[i].updatedTs = nowMs;
-        } else if (tasks[i].status === "checking") {
-          tasks[i].status = "done";
-          tasks[i].updatedAt = nowStr;
-          tasks[i].updatedTs = nowMs;
-          tasks[i].completedAt = nowStr;
-          tasks[i].completedTs = nowMs;
-        }
+        if (tasks[i].status === "requested") { tasks[i].status = "checking"; tasks[i].updatedAt = nowStr; tasks[i].updatedTs = nowMs; }
+        else if (tasks[i].status === "checking") { tasks[i].status = "done"; tasks[i].updatedAt = nowStr; tasks[i].updatedTs = nowMs; tasks[i].completedAt = nowStr; tasks[i].completedTs = nowMs; }
         break;
       }
     }
     pushRoomUpdate();
   };
-
   window.revertCheckStatus = function(id, targetStatus) {
     if (!requireChecker()) return;
-    var nowMs = new Date().getTime();
-    var nowStr = formatDateTime(nowMs);
-    var tasks = roomData.tasks || [];
-
+    var nowMs = new Date().getTime(), nowStr = formatDateTime(nowMs), tasks = roomData.tasks || [];
     for (var i = 0; i < tasks.length; i++) {
       if (tasks[i].id === id) {
-        tasks[i].status = targetStatus;
-        tasks[i].updatedAt = nowStr;
-        tasks[i].updatedTs = nowMs;
-        if (targetStatus !== "done") {
-          tasks[i].completedAt = "";
-          tasks[i].completedTs = 0;
-        }
+        tasks[i].status = targetStatus; tasks[i].updatedAt = nowStr; tasks[i].updatedTs = nowMs;
+        if (targetStatus !== "done") { tasks[i].completedAt = ""; tasks[i].completedTs = 0; }
         break;
       }
     }
     pushRoomUpdate();
   };
-
   window.deleteTask = function(id) {
-    if (!requireRecorder()) return;
-    if (!confirm("この記録を削除しますか？")) return;
-    var tasks = roomData.tasks || [];
-    var nextTasks = [];
-    for (var i = 0; i < tasks.length; i++) {
-      if (tasks[i].id !== id) {
-        nextTasks.push(tasks[i]);
-      }
-    }
-    roomData.tasks = nextTasks;
+    if (!requireRecorder() || !confirm("この記録を削除しますか？")) return;
+    roomData.tasks = (roomData.tasks || []).filter(function(t) { return t.id !== id; });
     pushRoomUpdate();
   };
 
   function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   function createCardHtml(task) {
     var pct = Math.min(100, Math.round((task.currentPage / task.targetPage) * 100));
-    var levelClass = task.level === "高校" ? "tag-level hs" : "tag-level";
-    var barClass = task.status === "done" ? "progress-bar-fill done-bar" : "progress-bar-fill";
-    var studySec = task.studySeconds || 0;
-    var isRec = (currentActor === "recorder");
-    var isChk = (currentActor === "checker");
-    var recDisabledAttr = isRec ? "" : "disabled";
-    var chkDisabledAttr = isChk ? "" : "disabled";
-
-    var html = '<div class="card">';
-    html += '  <div class="card-top">';
-    html += '    <div class="tags">';
-    html += '      <span class="' + levelClass + '">' + escapeHtml(task.level) + '</span>';
-    html += '      <span class="tag-subject">' + escapeHtml(task.subject) + '</span>';
-    html += '      <span class="tag-type">' + escapeHtml(task.type) + '</span>';
-    html += '    </div>';
-    html += '    <button type="button" class="btn-delete-mini" ' + recDisabledAttr + ' title="削除" onclick="deleteTask(\'' + task.id + '\')">✕</button>';
-    html += '  </div>';
-
-    html += '  <div class="progress-info">';
-    html += '    ページ進捗: <span class="progress-numbers">' + task.currentPage + ' / ' + task.targetPage + ' P</span>';
-    html += '  </div>';
-
-    html += '  <div class="study-time-badge">累計学習時間: ' + escapeHtml(formatDurationText(studySec)) + '</div>';
-
-    html += '  <div class="progress-bar-bg"><div class="' + barClass + '" style="width:' + pct + '%;"></div></div>';
+    var isRec = (currentActor === "recorder"), isChk = (currentActor === "checker");
+    var recD = isRec ? "" : "disabled", chkD = isChk ? "" : "disabled";
+    var html = '<div class="card"><div class="card-top"><div class="tags"><span class="' + (task.level === "高校" ? "tag-level hs" : "tag-level") + '">' + escapeHtml(task.level) + '</span><span class="tag-subject">' + escapeHtml(task.subject) + '</span><span class="tag-type">' + escapeHtml(task.type) + '</span></div><button type="button" class="btn-delete-mini" ' + recD + ' onclick="deleteTask(\'' + task.id + '\')">✕</button></div>';
+    html += '<div class="progress-info">ページ進捗: <span class="progress-numbers">' + task.currentPage + ' / ' + task.targetPage + ' P</span></div>';
+    html += '<div class="study-time-badge">累計学習時間: ' + escapeHtml(formatDurationText(task.studySeconds || 0)) + '</div>';
+    html += '<div class="progress-bar-bg"><div class="' + (task.status === "done" ? "progress-bar-fill done-bar" : "progress-bar-fill") + '" style="width:' + pct + '%;"></div></div>';
 
     if (task.status === "progress") {
-      html += '  <div class="card-controls">';
-      html += '    <button type="button" class="btn-step" ' + recDisabledAttr + ' onclick="updatePage(\'' + task.id + '\', -1)">-1P</button>';
-      html += '    <button type="button" class="btn-step plus" ' + recDisabledAttr + ' onclick="updatePage(\'' + task.id + '\', 1)">+1P</button>';
-      html += '    <button type="button" class="btn-step plus" ' + recDisabledAttr + ' onclick="updatePage(\'' + task.id + '\', 5)">+5P</button>';
-      html += '    <button type="button" class="btn-step" ' + recDisabledAttr + ' onclick="setExactPage(\'' + task.id + '\')">直接入力</button>';
-      html += '  </div>';
-      if (!isRec) {
-        html += '  <div class="locked-hint">※「記録者」選択時のみページ更新できます</div>';
-      }
+      html += '<div class="card-controls"><button type="button" class="btn-step" ' + recD + ' onclick="updatePage(\'' + task.id + '\', -1)">-1P</button><button type="button" class="btn-step plus" ' + recD + ' onclick="updatePage(\'' + task.id + '\', 1)">+1P</button><button type="button" class="btn-step plus" ' + recD + ' onclick="updatePage(\'' + task.id + '\', 5)">+5P</button><button type="button" class="btn-step" ' + recD + ' onclick="setExactPage(\'' + task.id + '\')">直接入力</button></div>';
+      if (!isRec) html += '<div class="locked-hint">※「記録者」選択時のみページ更新できます</div>';
     } else if (task.status === "requested") {
-      var boxClassReq = isChk ? "check-action-box" : "check-action-box disabled-box";
-      html += '  <label class="' + boxClassReq + '" onclick="advanceCheckStatus(\'' + task.id + '\')">';
-      html += '    <input type="checkbox" ' + chkDisabledAttr + ' />';
-      html += '    <span class="check-action-label">チェック開始（チェック中へ移動）</span>';
-      html += '  </label>';
-      if (!isChk) {
-        html += '  <div class="locked-hint">※「チェック係」選択時のみチェック操作できます</div>';
-      }
+      html += '<label class="' + (isChk ? "check-action-box" : "check-action-box disabled-box") + '" onclick="advanceCheckStatus(\'' + task.id + '\')"><input type="checkbox" ' + chkD + ' /><span class="check-action-label">チェック開始（チェック中へ移動）</span></label>';
+      if (!isChk) html += '<div class="locked-hint">※「チェック係」選択時のみチェック操作できます</div>';
     } else if (task.status === "checking") {
-      var boxClassChk = isChk ? "check-action-box" : "check-action-box disabled-box";
-      html += '  <label class="' + boxClassChk + '" onclick="advanceCheckStatus(\'' + task.id + '\')">';
-      html += '    <input type="checkbox" ' + chkDisabledAttr + ' />';
-      html += '    <span class="check-action-label">確認完了（チェック済みへ移動）</span>';
-      html += '  </label>';
-      html += '  <button type="button" class="btn-revert" ' + chkDisabledAttr + ' onclick="revertCheckStatus(\'' + task.id + '\', \'requested\')">← チェック申請中に戻す</button>';
-      if (!isChk) {
-        html += '  <div class="locked-hint">※「チェック係」選択時のみチェック操作できます</div>';
-      }
+      html += '<label class="' + (isChk ? "check-action-box" : "check-action-box disabled-box") + '" onclick="advanceCheckStatus(\'' + task.id + '\')"><input type="checkbox" ' + chkD + ' /><span class="check-action-label">確認完了（チェック済みへ移動）</span></label>';
+      html += '<button type="button" class="btn-revert" ' + chkD + ' onclick="revertCheckStatus(\'' + task.id + '\', \'requested\')">← チェック申請中に戻す</button>';
+      if (!isChk) html += '<div class="locked-hint">※「チェック係」選択時のみチェック操作できます</div>';
     } else if (task.status === "done") {
-      html += '  <div class="done-badge">✓ チェック完了</div>';
-      html += '  <div><button type="button" class="btn-revert" ' + chkDisabledAttr + ' onclick="revertCheckStatus(\'' + task.id + '\', \'checking\')">← チェック中に戻す</button></div>';
-      if (!isChk) {
-        html += '  <div class="locked-hint">※「チェック係」選択時のみ戻す操作できます</div>';
-      }
+      html += '<div class="done-badge">✓ チェック完了</div><div><button type="button" class="btn-revert" ' + chkD + ' onclick="revertCheckStatus(\'' + task.id + '\', \'checking\')">← チェック中に戻す</button></div>';
+      if (!isChk) html += '<div class="locked-hint">※「チェック係」選択時のみ戻す操作できます</div>';
     }
 
-    var createdDisplay = task.createdAt || task.updatedAt || "";
-    var updatedDisplay = task.updatedAt || "";
-    var completedDisplay = task.completedAt || task.updatedAt || "";
-
-    html += '  <div class="datetime-meta">';
-    if (task.status === "done") {
-      html += '    <div>完了日時: ' + escapeHtml(completedDisplay) + '</div>';
-      html += '    <div>登録日時: ' + escapeHtml(createdDisplay) + '</div>';
-    } else {
-      html += '    <div>更新日時: ' + escapeHtml(updatedDisplay) + '</div>';
-      html += '    <div>登録日時: ' + escapeHtml(createdDisplay) + '</div>';
-    }
-    html += '  </div>';
-
-    html += '</div>';
+    html += '<div class="datetime-meta">' + (task.status === "done"
+      ? '<div>完了日時: ' + escapeHtml(task.completedAt || task.updatedAt || "") + '</div>'
+      : '<div>更新日時: ' + escapeHtml(task.updatedAt || "") + '</div>') + '<div>登録日時: ' + escapeHtml(task.createdAt || task.updatedAt || "") + '</div></div></div>';
     return html;
   }
 
   function renderAll() {
-    renderDeviceAdminPanel();
-    populateTaskSelectors();
-    renderTimeLogs();
-
-    var tasks = roomData.tasks || [];
-    var lists = {
-      progress: [],
-      requested: [],
-      checking: [],
-      done: []
-    };
-
-    for (var i = 0; i < tasks.length; i++) {
-      var st = tasks[i].status;
-      if (lists[st]) {
-        lists[st].push(tasks[i]);
-      }
-    }
-
-    lists.done.sort(function(a, b) {
-      var tsA = a.completedTs || a.updatedTs || 0;
-      var tsB = b.completedTs || b.updatedTs || 0;
-      return tsB - tsA;
-    });
-
-    var statuses = ["progress", "requested", "checking", "done"];
-    for (var s = 0; s < statuses.length; s++) {
-      var key = statuses[s];
-      var container = document.getElementById("list-" + key);
-      var counter = document.getElementById("count-" + key);
-      var arr = lists[key];
-
-      counter.textContent = arr.length;
-
-      if (arr.length === 0) {
-        container.innerHTML = '<div class="empty-msg">項目はありません</div>';
-      } else {
-        var buf = "";
-        for (var j = 0; j < arr.length; j++) {
-          buf += createCardHtml(arr[j]);
-        }
-        container.innerHTML = buf;
-      }
+    renderDeviceAdminPanel(); populateTaskSelectors(); renderTimeLogs();
+    var tasks = roomData.tasks || [], lists = { progress: [], requested: [], checking: [], done: [] };
+    for (var i = 0; i < tasks.length; i++) if (lists[tasks[i].status]) lists[tasks[i].status].push(tasks[i]);
+    lists.done.sort(function(a, b) { return (b.completedTs || b.updatedTs || 0) - (a.completedTs || a.updatedTs || 0); });
+    var keys = ["progress", "requested", "checking", "done"];
+    for (var s = 0; s < keys.length; s++) {
+      var k = keys[s], arr = lists[k];
+      document.getElementById("count-" + k).textContent = arr.length;
+      document.getElementById("list-" + k).innerHTML = arr.length === 0 ? '<div class="empty-msg">項目はありません</div>' : arr.map(createCardHtml).join("");
     }
   }
 
   levelSelect.addEventListener("change", populateSubjects);
-
-  document.getElementById("manualPullBtn").addEventListener("click", function() {
-    pullLatestAndVerify(true);
-  });
-
+  document.getElementById("manualPullBtn").addEventListener("click", function() { pullLatestAndVerify(true); });
   document.getElementById("logoutBtn").addEventListener("click", function() {
     if (syncTimer) clearInterval(syncTimer);
     if (liveBroadcastTimer) clearInterval(liveBroadcastTimer);
@@ -2619,13 +1601,7 @@
     location.reload();
   });
 
-  initDeviceIdentity();
-  populateSubjects();
-  applyActorSelection(currentActor);
-  applyTimerInput();
-  resetPomoFromInputs();
-  updateSwDisplay();
-  renderSwLaps();
+  initDeviceIdentity(); populateSubjects(); applyActorSelection(currentActor); applyTimerInput(); resetPomoFromInputs(); updateSwDisplay(); renderSwLaps();
 
   try {
     var savedSessionRaw = localStorage.getItem(SESSION_KEY);
@@ -2634,16 +1610,10 @@
       if (sess && sess.systemId) {
         fetchRoomData(sess.systemId, function(err, data) {
           if (data) {
-            if (sess.isHost && data.hostDeviceId === myDeviceId) {
-              enterAuthorizedApp(sess.systemId, true, data);
-            } else if (!sess.isHost && isDeviceApproved(data, myDeviceId)) {
-              enterAuthorizedApp(sess.systemId, false, data);
-            } else if (err === "OFFLINE_CACHE") {
-              enterAuthorizedApp(sess.systemId, !!sess.isHost, data);
-              setSyncWarning("通信状況を確認してください（キャッシュ表示）");
-            } else {
-              localStorage.removeItem(SESSION_KEY);
-            }
+            if (sess.isHost && data.hostDeviceId === myDeviceId) enterAuthorizedApp(sess.systemId, true, data);
+            else if (!sess.isHost && isDeviceApproved(data, myDeviceId)) enterAuthorizedApp(sess.systemId, false, data);
+            else if (err === "OFFLINE_CACHE") { enterAuthorizedApp(sess.systemId, !!sess.isHost, data); setSyncWarning("通信状況を確認してください（キャッシュ表示）"); }
+            else localStorage.removeItem(SESSION_KEY);
           }
         });
       }
@@ -2653,4 +1623,3 @@
 </script>
 </body>
 </html>
-
